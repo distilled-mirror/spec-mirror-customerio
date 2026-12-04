@@ -72874,6 +72874,34 @@
                         "description": "Indicates the reason that an attempted message failed.",
                         "example": "Something went wrong!"
                       },
+                      "recipients": {
+                        "type": "array",
+                        "description": "The browsers that the notification couldn't reach on this attempt. When a browser's push service returns an error, the reason appears in each browser's `failure_message` instead of the top-level `failure_message`.",
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "device_id",
+                            "device_platform"
+                          ],
+                          "properties": {
+                            "device_id": {
+                              "type": "string",
+                              "description": "The browser's push subscription endpoint."
+                            },
+                            "device_platform": {
+                              "type": "string",
+                              "description": "The device platform, `web` for a browser.",
+                              "enum": [
+                                "web"
+                              ]
+                            },
+                            "failure_message": {
+                              "type": "string",
+                              "description": "The reason the notification failed for this browser."
+                            }
+                          }
+                        }
+                      },
                       "related_delivery_ids": {
                         "type": "array",
                         "items": {
@@ -72881,10 +72909,7 @@
                         },
                         "description": "When Customer.io creates separate deliveries for a web push notification sent to more than one of a person's browsers, these are the IDs of the other deliveries created for the same notification; the list doesn't include this event's own `delivery_id`."
                       }
-                    },
-                    "required": [
-                      "failure_message"
-                    ]
+                    }
                   },
                   "event_id": {
                     "x-scalar-ignore": true,
@@ -127566,6 +127591,34 @@
                     "description": "Indicates the reason that an attempted message failed.",
                     "example": "Something went wrong!"
                   },
+                  "recipients": {
+                    "type": "array",
+                    "description": "The browsers that the notification couldn't reach on this attempt. When a browser's push service returns an error, the reason appears in each browser's `failure_message` instead of the top-level `failure_message`.",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "device_id",
+                        "device_platform"
+                      ],
+                      "properties": {
+                        "device_id": {
+                          "type": "string",
+                          "description": "The browser's push subscription endpoint."
+                        },
+                        "device_platform": {
+                          "type": "string",
+                          "description": "The device platform, `web` for a browser.",
+                          "enum": [
+                            "web"
+                          ]
+                        },
+                        "failure_message": {
+                          "type": "string",
+                          "description": "The reason the notification failed for this browser."
+                        }
+                      }
+                    }
+                  },
                   "related_delivery_ids": {
                     "type": "array",
                     "items": {
@@ -127573,10 +127626,7 @@
                     },
                     "description": "When Customer.io creates separate deliveries for a web push notification sent to more than one of a person's browsers, these are the IDs of the other deliveries created for the same notification; the list doesn't include this event's own `delivery_id`."
                   }
-                },
-                "required": [
-                  "failure_message"
-                ]
+                }
               },
               "event_id": {
                 "x-scalar-ignore": true,
@@ -132791,6 +132841,34 @@
                 "description": "Indicates the reason that an attempted message failed.",
                 "example": "Something went wrong!"
               },
+              "recipients": {
+                "type": "array",
+                "description": "The browsers that the notification couldn't reach on this attempt. When a browser's push service returns an error, the reason appears in each browser's `failure_message` instead of the top-level `failure_message`.",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "device_id",
+                    "device_platform"
+                  ],
+                  "properties": {
+                    "device_id": {
+                      "type": "string",
+                      "description": "The browser's push subscription endpoint."
+                    },
+                    "device_platform": {
+                      "type": "string",
+                      "description": "The device platform, `web` for a browser.",
+                      "enum": [
+                        "web"
+                      ]
+                    },
+                    "failure_message": {
+                      "type": "string",
+                      "description": "The reason the notification failed for this browser."
+                    }
+                  }
+                }
+              },
               "related_delivery_ids": {
                 "type": "array",
                 "items": {
@@ -132798,10 +132876,7 @@
                 },
                 "description": "When Customer.io creates separate deliveries for a web push notification sent to more than one of a person's browsers, these are the IDs of the other deliveries created for the same notification; the list doesn't include this event's own `delivery_id`."
               }
-            },
-            "required": [
-              "failure_message"
-            ]
+            }
           },
           "event_id": {
             "x-scalar-ignore": true,
@@ -275702,6 +275777,34 @@
                                 "description": "Indicates the reason that an attempted message failed.",
                                 "example": "Something went wrong!"
                               },
+                              "recipients": {
+                                "type": "array",
+                                "description": "The browsers that the notification couldn't reach on this attempt. When a browser's push service returns an error, the reason appears in each browser's `failure_message` instead of the top-level `failure_message`.",
+                                "items": {
+                                  "type": "object",
+                                  "required": [
+                                    "device_id",
+                                    "device_platform"
+                                  ],
+                                  "properties": {
+                                    "device_id": {
+                                      "type": "string",
+                                      "description": "The browser's push subscription endpoint."
+                                    },
+                                    "device_platform": {
+                                      "type": "string",
+                                      "description": "The device platform, `web` for a browser.",
+                                      "enum": [
+                                        "web"
+                                      ]
+                                    },
+                                    "failure_message": {
+                                      "type": "string",
+                                      "description": "The reason the notification failed for this browser."
+                                    }
+                                  }
+                                }
+                              },
                               "related_delivery_ids": {
                                 "type": "array",
                                 "items": {
@@ -275709,10 +275812,7 @@
                                 },
                                 "description": "When Customer.io creates separate deliveries for a web push notification sent to more than one of a person's browsers, these are the IDs of the other deliveries created for the same notification; the list doesn't include this event's own `delivery_id`."
                               }
-                            },
-                            "required": [
-                              "failure_message"
-                            ]
+                            }
                           },
                           "event_id": {
                             "x-scalar-ignore": true,
