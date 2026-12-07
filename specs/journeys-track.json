@@ -347,7 +347,7 @@
         "name": "content_id",
         "in": "path",
         "required": true,
-        "description": "The identifier of a message in a one-time send. If your one-time send has an A/B test group or includes multiple languages, each variant has its own `content_id`, separate from the `newsletter_id`.\n\nUse [List variants of a one-time send](/integrations/api/app/tag/newsletter-variants/listNewsletterVariants/) to find the `content_id` associated with the right variant.\n",
+        "description": "The identifier of a message in a one-time send. If your one-time send has an A/B test group or includes multiple languages, each variant has its own `content_id`, separate from the `newsletter_id`.\n\nUse [List variants of a one-time send](/integrations/api/app/tag/newsletter-variants/listnewslettervariants/) to find the `content_id` associated with the right variant.\n",
         "schema": {
           "type": "integer"
         }
@@ -7551,7 +7551,7 @@
               },
               "geoset_id": {
                 "type": "string",
-                "description": "The ID of the geofence set you want to import geofences into. The set must already exist in your workspace. Customer.io doesn't check the set when it accepts your request, so a request with an ID that doesn't match a set still succeeds, and the import fails afterward with an error that the geoset doesn't exist. [Look up the import](/integrations/api/app/tag/imports/getImport/) to confirm that it succeeded.",
+                "description": "The ID of the geofence set you want to import geofences into. The set must already exist in your workspace. Customer.io doesn't check the set when it accepts your request, so a request with an ID that doesn't match a set still succeeds, and the import fails afterward with an error that the geoset doesn't exist. [Look up the import](/integrations/api/app/tag/imports/getimport/) to confirm that it succeeded.",
                 "example": "12"
               },
               "name": {
@@ -7705,7 +7705,7 @@
           },
           "id": {
             "type": "string",
-            "description": "This is the `import_id` you'll use if you want to [lookup your import operation](/integrations/api/app/tag/imports/getImport/).",
+            "description": "This is the `import_id` you'll use if you want to [lookup your import operation](/integrations/api/app/tag/imports/getimport/).",
             "example": "9"
           },
           "identifier": {
@@ -8881,7 +8881,7 @@
               "web",
               "all_and_web"
             ],
-            "description": "The devices this send goes to, overriding the platform saved on the transactional message for this request only. `all` is iOS and Android, `web` is browsers only, and `all_and_web` is iOS, Android, and browsers. If you leave it out, the send uses the message's platform; with `auto_create`, a new message keeps the platform of its first request. Values other than `all` require web push keys for the workspace; without them, the request fails with `400`. We're retiring `web` and `all_and_web` for this endpoint. To send to browsers, use a web push message and [`POST /v1/send/web_push`](/integrations/api/app/tag/send-messages/sendWebPush/). **Sunsetting on December 31, 2026**"
+            "description": "The devices this send goes to, overriding the platform saved on the transactional message for this request only. `all` is iOS and Android, `web` is browsers only, and `all_and_web` is iOS, Android, and browsers. If you leave it out, the send uses the message's platform; with `auto_create`, a new message keeps the platform of its first request. Values other than `all` require web push keys for the workspace; without them, the request fails with `400`. We're retiring `web` and `all_and_web` for this endpoint. To send to browsers, use a web push message and [`POST /v1/send/web_push`](/integrations/api/app/tag/send-messages/sendwebpush/). **Sunsetting on December 31, 2026**"
           },
           "sound": {
             "type": "string",
@@ -9407,16 +9407,16 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 2592000,
-                "description": "A send window in seconds, or `0` for no expiry. Customer.io stops delivering the one-time send once the window closes, so a delayed message doesn't arrive when it's no longer useful. Set it here only alongside `send_now` or `scheduled_at`, because the window runs from the send. On a plain draft, set it on the [send](/integrations/api/app/tag/send-messages/sendNewsletter/) or [schedule](/integrations/api/app/tag/send-messages/scheduleNewsletter/) call instead.\n"
+                "description": "A send window in seconds, or `0` for no expiry. Customer.io stops delivering the one-time send once the window closes, so a delayed message doesn't arrive when it's no longer useful. Set it here only alongside `send_now` or `scheduled_at`, because the window runs from the send. On a plain draft, set it on the [send](/integrations/api/app/tag/send-messages/sendnewsletter/) or [schedule](/integrations/api/app/tag/send-messages/schedulenewsletter/) call instead.\n"
               },
               "from": {
                 "type": "string",
-                "description": "The address to send the email from, in the format `Name <email@domain.com>`. You can set `from` or `from_id`, but not both. Use one of the `address` values from [List sender identities](/integrations/api/app/tag/sender-identities/listSenders/)."
+                "description": "The address to send the email from, in the format `Name <email@domain.com>`. You can set `from` or `from_id`, but not both. Use one of the `address` values from [List sender identities](/integrations/api/app/tag/sender-identities/listsenders/)."
               },
               "from_id": {
                 "x-scalar-ignore": true,
                 "type": "integer",
-                "description": "The identifier of the `from` address, commonly known as the \"sender\". Use [List sender identities](/integrations/api/app/tag/sender-identities/listSenders/) to find valid IDs.",
+                "description": "The identifier of the `from` address, commonly known as the \"sender\". Use [List sender identities](/integrations/api/app/tag/sender-identities/listsenders/) to find valid IDs.",
                 "example": 1
               },
               "layout_id": {
@@ -9449,7 +9449,7 @@
               "recipient_file_url": {
                 "type": "string",
                 "format": "uri",
-                "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a one-time send](/integrations/api/app/tag/newsletters/getNewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/tag/send-messages/sendNewsletter/) or [schedule](/integrations/api/app/tag/send-messages/scheduleNewsletter/).\n"
+                "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a one-time send](/integrations/api/app/tag/newsletters/getnewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/tag/send-messages/sendnewsletter/) or [schedule](/integrations/api/app/tag/send-messages/schedulenewsletter/).\n"
               },
               "recipients": {
                 "type": "object",
@@ -9580,7 +9580,7 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 2592000,
-                "description": "A send window in seconds, or `0` for no expiry. Customer.io stops delivering the one-time send once the window closes, so a delayed message doesn't arrive when it's no longer useful. Set it here only alongside `send_now` or `scheduled_at`, because the window runs from the send. On a plain draft, set it on the [send](/integrations/api/app/tag/send-messages/sendNewsletter/) or [schedule](/integrations/api/app/tag/send-messages/scheduleNewsletter/) call instead.\n"
+                "description": "A send window in seconds, or `0` for no expiry. Customer.io stops delivering the one-time send once the window closes, so a delayed message doesn't arrive when it's no longer useful. Set it here only alongside `send_now` or `scheduled_at`, because the window runs from the send. On a plain draft, set it on the [send](/integrations/api/app/tag/send-messages/sendnewsletter/) or [schedule](/integrations/api/app/tag/send-messages/schedulenewsletter/) call instead.\n"
               },
               "rate_limit_email_rate": {
                 "type": "integer",
@@ -9603,7 +9603,7 @@
               "recipient_file_url": {
                 "type": "string",
                 "format": "uri",
-                "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a one-time send](/integrations/api/app/tag/newsletters/getNewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/tag/send-messages/sendNewsletter/) or [schedule](/integrations/api/app/tag/send-messages/scheduleNewsletter/).\n"
+                "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a one-time send](/integrations/api/app/tag/newsletters/getnewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/tag/send-messages/sendnewsletter/) or [schedule](/integrations/api/app/tag/send-messages/schedulenewsletter/).\n"
               },
               "recipients": {
                 "type": "object",
@@ -9733,7 +9733,7 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 2592000,
-                "description": "A send window in seconds, or `0` for no expiry. Customer.io stops delivering the one-time send once the window closes, so a delayed message doesn't arrive when it's no longer useful. Set it here only alongside `send_now` or `scheduled_at`, because the window runs from the send. On a plain draft, set it on the [send](/integrations/api/app/tag/send-messages/sendNewsletter/) or [schedule](/integrations/api/app/tag/send-messages/scheduleNewsletter/) call instead.\n"
+                "description": "A send window in seconds, or `0` for no expiry. Customer.io stops delivering the one-time send once the window closes, so a delayed message doesn't arrive when it's no longer useful. Set it here only alongside `send_now` or `scheduled_at`, because the window runs from the send. On a plain draft, set it on the [send](/integrations/api/app/tag/send-messages/sendnewsletter/) or [schedule](/integrations/api/app/tag/send-messages/schedulenewsletter/) call instead.\n"
               },
               "rate_limit_email_rate": {
                 "type": "integer",
@@ -9756,7 +9756,7 @@
               "recipient_file_url": {
                 "type": "string",
                 "format": "uri",
-                "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a one-time send](/integrations/api/app/tag/newsletters/getNewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/tag/send-messages/sendNewsletter/) or [schedule](/integrations/api/app/tag/send-messages/scheduleNewsletter/).\n"
+                "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a one-time send](/integrations/api/app/tag/newsletters/getnewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/tag/send-messages/sendnewsletter/) or [schedule](/integrations/api/app/tag/send-messages/schedulenewsletter/).\n"
               },
               "recipients": {
                 "type": "object",
@@ -9891,7 +9891,7 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 2592000,
-                "description": "A send window in seconds, or `0` for no expiry. Customer.io stops delivering the one-time send once the window closes, so a delayed message doesn't arrive when it's no longer useful. Set it here only alongside `send_now` or `scheduled_at`, because the window runs from the send. On a plain draft, set it on the [send](/integrations/api/app/tag/send-messages/sendNewsletter/) or [schedule](/integrations/api/app/tag/send-messages/scheduleNewsletter/) call instead.\n"
+                "description": "A send window in seconds, or `0` for no expiry. Customer.io stops delivering the one-time send once the window closes, so a delayed message doesn't arrive when it's no longer useful. Set it here only alongside `send_now` or `scheduled_at`, because the window runs from the send. On a plain draft, set it on the [send](/integrations/api/app/tag/send-messages/sendnewsletter/) or [schedule](/integrations/api/app/tag/send-messages/schedulenewsletter/) call instead.\n"
               },
               "rate_limit_email_rate": {
                 "type": "integer",
@@ -9914,7 +9914,7 @@
               "recipient_file_url": {
                 "type": "string",
                 "format": "uri",
-                "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a one-time send](/integrations/api/app/tag/newsletters/getNewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/tag/send-messages/sendNewsletter/) or [schedule](/integrations/api/app/tag/send-messages/scheduleNewsletter/).\n"
+                "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a one-time send](/integrations/api/app/tag/newsletters/getnewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/tag/send-messages/sendnewsletter/) or [schedule](/integrations/api/app/tag/send-messages/schedulenewsletter/).\n"
               },
               "recipients": {
                 "type": "object",
@@ -10055,7 +10055,7 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 2592000,
-                "description": "A send window in seconds, or `0` for no expiry. Customer.io stops delivering the one-time send once the window closes, so a delayed message doesn't arrive when it's no longer useful. Set it here only alongside `send_now` or `scheduled_at`, because the window runs from the send. On a plain draft, set it on the [send](/integrations/api/app/tag/send-messages/sendNewsletter/) or [schedule](/integrations/api/app/tag/send-messages/scheduleNewsletter/) call instead.\n"
+                "description": "A send window in seconds, or `0` for no expiry. Customer.io stops delivering the one-time send once the window closes, so a delayed message doesn't arrive when it's no longer useful. Set it here only alongside `send_now` or `scheduled_at`, because the window runs from the send. On a plain draft, set it on the [send](/integrations/api/app/tag/send-messages/sendnewsletter/) or [schedule](/integrations/api/app/tag/send-messages/schedulenewsletter/) call instead.\n"
               },
               "rate_limit_email_rate": {
                 "type": "integer",
@@ -10078,7 +10078,7 @@
               "recipient_file_url": {
                 "type": "string",
                 "format": "uri",
-                "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a one-time send](/integrations/api/app/tag/newsletters/getNewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/tag/send-messages/sendNewsletter/) or [schedule](/integrations/api/app/tag/send-messages/scheduleNewsletter/).\n"
+                "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a one-time send](/integrations/api/app/tag/newsletters/getnewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/tag/send-messages/sendnewsletter/) or [schedule](/integrations/api/app/tag/send-messages/schedulenewsletter/).\n"
               },
               "recipients": {
                 "type": "object",
@@ -10223,7 +10223,7 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 2592000,
-                "description": "A send window in seconds, or `0` for no expiry. Customer.io stops delivering the one-time send once the window closes, so a delayed message doesn't arrive when it's no longer useful. Set it here only alongside `send_now` or `scheduled_at`, because the window runs from the send. On a plain draft, set it on the [send](/integrations/api/app/tag/send-messages/sendNewsletter/) or [schedule](/integrations/api/app/tag/send-messages/scheduleNewsletter/) call instead.\n"
+                "description": "A send window in seconds, or `0` for no expiry. Customer.io stops delivering the one-time send once the window closes, so a delayed message doesn't arrive when it's no longer useful. Set it here only alongside `send_now` or `scheduled_at`, because the window runs from the send. On a plain draft, set it on the [send](/integrations/api/app/tag/send-messages/sendnewsletter/) or [schedule](/integrations/api/app/tag/send-messages/schedulenewsletter/) call instead.\n"
               },
               "rate_limit_email_rate": {
                 "type": "integer",
@@ -10246,7 +10246,7 @@
               "recipient_file_url": {
                 "type": "string",
                 "format": "uri",
-                "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a one-time send](/integrations/api/app/tag/newsletters/getNewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/tag/send-messages/sendNewsletter/) or [schedule](/integrations/api/app/tag/send-messages/scheduleNewsletter/).\n"
+                "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a one-time send](/integrations/api/app/tag/newsletters/getnewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/tag/send-messages/sendnewsletter/) or [schedule](/integrations/api/app/tag/send-messages/schedulenewsletter/).\n"
               },
               "recipients": {
                 "type": "object",
@@ -10379,7 +10379,7 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 2592000,
-                "description": "A send window in seconds, or `0` for no expiry. Customer.io stops delivering the one-time send once the window closes, so a delayed message doesn't arrive when it's no longer useful. Set it here only alongside `send_now` or `scheduled_at`, because the window runs from the send. On a plain draft, set it on the [send](/integrations/api/app/tag/send-messages/sendNewsletter/) or [schedule](/integrations/api/app/tag/send-messages/scheduleNewsletter/) call instead.\n"
+                "description": "A send window in seconds, or `0` for no expiry. Customer.io stops delivering the one-time send once the window closes, so a delayed message doesn't arrive when it's no longer useful. Set it here only alongside `send_now` or `scheduled_at`, because the window runs from the send. On a plain draft, set it on the [send](/integrations/api/app/tag/send-messages/sendnewsletter/) or [schedule](/integrations/api/app/tag/send-messages/schedulenewsletter/) call instead.\n"
               },
               "rate_limit_email_rate": {
                 "type": "integer",
@@ -10402,7 +10402,7 @@
               "recipient_file_url": {
                 "type": "string",
                 "format": "uri",
-                "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a one-time send](/integrations/api/app/tag/newsletters/getNewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/tag/send-messages/sendNewsletter/) or [schedule](/integrations/api/app/tag/send-messages/scheduleNewsletter/).\n"
+                "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a one-time send](/integrations/api/app/tag/newsletters/getnewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/tag/send-messages/sendnewsletter/) or [schedule](/integrations/api/app/tag/send-messages/schedulenewsletter/).\n"
               },
               "recipients": {
                 "type": "object",
@@ -10517,12 +10517,12 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 2592000,
-            "description": "A send window in seconds, or `0` for no expiry. Customer.io stops delivering the one-time send once the window closes, so a delayed message doesn't arrive when it's no longer useful. Set it here only alongside `send_now` or `scheduled_at`, because the window runs from the send. On a plain draft, set it on the [send](/integrations/api/app/tag/send-messages/sendNewsletter/) or [schedule](/integrations/api/app/tag/send-messages/scheduleNewsletter/) call instead.\n"
+            "description": "A send window in seconds, or `0` for no expiry. Customer.io stops delivering the one-time send once the window closes, so a delayed message doesn't arrive when it's no longer useful. Set it here only alongside `send_now` or `scheduled_at`, because the window runs from the send. On a plain draft, set it on the [send](/integrations/api/app/tag/send-messages/sendnewsletter/) or [schedule](/integrations/api/app/tag/send-messages/schedulenewsletter/) call instead.\n"
           },
           "recipient_file_url": {
             "type": "string",
             "format": "uri",
-            "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a one-time send](/integrations/api/app/tag/newsletters/getNewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/tag/send-messages/sendNewsletter/) or [schedule](/integrations/api/app/tag/send-messages/scheduleNewsletter/).\n"
+            "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a one-time send](/integrations/api/app/tag/newsletters/getnewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/tag/send-messages/sendnewsletter/) or [schedule](/integrations/api/app/tag/send-messages/schedulenewsletter/).\n"
           },
           "recipients": {
             "type": "object",
@@ -10692,16 +10692,16 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 2592000,
-            "description": "A send window in seconds, or `0` for no expiry. Customer.io stops delivering the one-time send once the window closes, so a delayed message doesn't arrive when it's no longer useful. Set it here only alongside `send_now` or `scheduled_at`, because the window runs from the send. On a plain draft, set it on the [send](/integrations/api/app/tag/send-messages/sendNewsletter/) or [schedule](/integrations/api/app/tag/send-messages/scheduleNewsletter/) call instead.\n"
+            "description": "A send window in seconds, or `0` for no expiry. Customer.io stops delivering the one-time send once the window closes, so a delayed message doesn't arrive when it's no longer useful. Set it here only alongside `send_now` or `scheduled_at`, because the window runs from the send. On a plain draft, set it on the [send](/integrations/api/app/tag/send-messages/sendnewsletter/) or [schedule](/integrations/api/app/tag/send-messages/schedulenewsletter/) call instead.\n"
           },
           "from": {
             "type": "string",
-            "description": "The address to send the email from, in the format `Name <email@domain.com>`. You can set `from` or `from_id`, but not both. Use one of the `address` values from [List sender identities](/integrations/api/app/tag/sender-identities/listSenders/)."
+            "description": "The address to send the email from, in the format `Name <email@domain.com>`. You can set `from` or `from_id`, but not both. Use one of the `address` values from [List sender identities](/integrations/api/app/tag/sender-identities/listsenders/)."
           },
           "from_id": {
             "x-scalar-ignore": true,
             "type": "integer",
-            "description": "The identifier of the `from` address, commonly known as the \"sender\". Use [List sender identities](/integrations/api/app/tag/sender-identities/listSenders/) to find valid IDs.",
+            "description": "The identifier of the `from` address, commonly known as the \"sender\". Use [List sender identities](/integrations/api/app/tag/sender-identities/listsenders/) to find valid IDs.",
             "example": 1
           },
           "layout_id": {
@@ -10734,7 +10734,7 @@
           "recipient_file_url": {
             "type": "string",
             "format": "uri",
-            "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a one-time send](/integrations/api/app/tag/newsletters/getNewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/tag/send-messages/sendNewsletter/) or [schedule](/integrations/api/app/tag/send-messages/scheduleNewsletter/).\n"
+            "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a one-time send](/integrations/api/app/tag/newsletters/getnewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/tag/send-messages/sendnewsletter/) or [schedule](/integrations/api/app/tag/send-messages/schedulenewsletter/).\n"
           },
           "recipients": {
             "type": "object",
@@ -10865,7 +10865,7 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 2592000,
-            "description": "A send window in seconds, or `0` for no expiry. Customer.io stops delivering the one-time send once the window closes, so a delayed message doesn't arrive when it's no longer useful. Set it here only alongside `send_now` or `scheduled_at`, because the window runs from the send. On a plain draft, set it on the [send](/integrations/api/app/tag/send-messages/sendNewsletter/) or [schedule](/integrations/api/app/tag/send-messages/scheduleNewsletter/) call instead.\n"
+            "description": "A send window in seconds, or `0` for no expiry. Customer.io stops delivering the one-time send once the window closes, so a delayed message doesn't arrive when it's no longer useful. Set it here only alongside `send_now` or `scheduled_at`, because the window runs from the send. On a plain draft, set it on the [send](/integrations/api/app/tag/send-messages/sendnewsletter/) or [schedule](/integrations/api/app/tag/send-messages/schedulenewsletter/) call instead.\n"
           },
           "rate_limit_email_rate": {
             "type": "integer",
@@ -10888,7 +10888,7 @@
           "recipient_file_url": {
             "type": "string",
             "format": "uri",
-            "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a one-time send](/integrations/api/app/tag/newsletters/getNewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/tag/send-messages/sendNewsletter/) or [schedule](/integrations/api/app/tag/send-messages/scheduleNewsletter/).\n"
+            "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a one-time send](/integrations/api/app/tag/newsletters/getnewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/tag/send-messages/sendnewsletter/) or [schedule](/integrations/api/app/tag/send-messages/schedulenewsletter/).\n"
           },
           "recipients": {
             "type": "object",
@@ -11018,7 +11018,7 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 2592000,
-            "description": "A send window in seconds, or `0` for no expiry. Customer.io stops delivering the one-time send once the window closes, so a delayed message doesn't arrive when it's no longer useful. Set it here only alongside `send_now` or `scheduled_at`, because the window runs from the send. On a plain draft, set it on the [send](/integrations/api/app/tag/send-messages/sendNewsletter/) or [schedule](/integrations/api/app/tag/send-messages/scheduleNewsletter/) call instead.\n"
+            "description": "A send window in seconds, or `0` for no expiry. Customer.io stops delivering the one-time send once the window closes, so a delayed message doesn't arrive when it's no longer useful. Set it here only alongside `send_now` or `scheduled_at`, because the window runs from the send. On a plain draft, set it on the [send](/integrations/api/app/tag/send-messages/sendnewsletter/) or [schedule](/integrations/api/app/tag/send-messages/schedulenewsletter/) call instead.\n"
           },
           "rate_limit_email_rate": {
             "type": "integer",
@@ -11041,7 +11041,7 @@
           "recipient_file_url": {
             "type": "string",
             "format": "uri",
-            "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a one-time send](/integrations/api/app/tag/newsletters/getNewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/tag/send-messages/sendNewsletter/) or [schedule](/integrations/api/app/tag/send-messages/scheduleNewsletter/).\n"
+            "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a one-time send](/integrations/api/app/tag/newsletters/getnewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/tag/send-messages/sendnewsletter/) or [schedule](/integrations/api/app/tag/send-messages/schedulenewsletter/).\n"
           },
           "recipients": {
             "type": "object",
@@ -11176,7 +11176,7 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 2592000,
-            "description": "A send window in seconds, or `0` for no expiry. Customer.io stops delivering the one-time send once the window closes, so a delayed message doesn't arrive when it's no longer useful. Set it here only alongside `send_now` or `scheduled_at`, because the window runs from the send. On a plain draft, set it on the [send](/integrations/api/app/tag/send-messages/sendNewsletter/) or [schedule](/integrations/api/app/tag/send-messages/scheduleNewsletter/) call instead.\n"
+            "description": "A send window in seconds, or `0` for no expiry. Customer.io stops delivering the one-time send once the window closes, so a delayed message doesn't arrive when it's no longer useful. Set it here only alongside `send_now` or `scheduled_at`, because the window runs from the send. On a plain draft, set it on the [send](/integrations/api/app/tag/send-messages/sendnewsletter/) or [schedule](/integrations/api/app/tag/send-messages/schedulenewsletter/) call instead.\n"
           },
           "rate_limit_email_rate": {
             "type": "integer",
@@ -11199,7 +11199,7 @@
           "recipient_file_url": {
             "type": "string",
             "format": "uri",
-            "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a one-time send](/integrations/api/app/tag/newsletters/getNewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/tag/send-messages/sendNewsletter/) or [schedule](/integrations/api/app/tag/send-messages/scheduleNewsletter/).\n"
+            "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a one-time send](/integrations/api/app/tag/newsletters/getnewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/tag/send-messages/sendnewsletter/) or [schedule](/integrations/api/app/tag/send-messages/schedulenewsletter/).\n"
           },
           "recipients": {
             "type": "object",
@@ -11340,7 +11340,7 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 2592000,
-            "description": "A send window in seconds, or `0` for no expiry. Customer.io stops delivering the one-time send once the window closes, so a delayed message doesn't arrive when it's no longer useful. Set it here only alongside `send_now` or `scheduled_at`, because the window runs from the send. On a plain draft, set it on the [send](/integrations/api/app/tag/send-messages/sendNewsletter/) or [schedule](/integrations/api/app/tag/send-messages/scheduleNewsletter/) call instead.\n"
+            "description": "A send window in seconds, or `0` for no expiry. Customer.io stops delivering the one-time send once the window closes, so a delayed message doesn't arrive when it's no longer useful. Set it here only alongside `send_now` or `scheduled_at`, because the window runs from the send. On a plain draft, set it on the [send](/integrations/api/app/tag/send-messages/sendnewsletter/) or [schedule](/integrations/api/app/tag/send-messages/schedulenewsletter/) call instead.\n"
           },
           "rate_limit_email_rate": {
             "type": "integer",
@@ -11363,7 +11363,7 @@
           "recipient_file_url": {
             "type": "string",
             "format": "uri",
-            "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a one-time send](/integrations/api/app/tag/newsletters/getNewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/tag/send-messages/sendNewsletter/) or [schedule](/integrations/api/app/tag/send-messages/scheduleNewsletter/).\n"
+            "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a one-time send](/integrations/api/app/tag/newsletters/getnewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/tag/send-messages/sendnewsletter/) or [schedule](/integrations/api/app/tag/send-messages/schedulenewsletter/).\n"
           },
           "recipients": {
             "type": "object",
@@ -11506,7 +11506,7 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 2592000,
-            "description": "A send window in seconds, or `0` for no expiry. Customer.io stops delivering the one-time send once the window closes, so a delayed message doesn't arrive when it's no longer useful. Set it here only alongside `send_now` or `scheduled_at`, because the window runs from the send. On a plain draft, set it on the [send](/integrations/api/app/tag/send-messages/sendNewsletter/) or [schedule](/integrations/api/app/tag/send-messages/scheduleNewsletter/) call instead.\n"
+            "description": "A send window in seconds, or `0` for no expiry. Customer.io stops delivering the one-time send once the window closes, so a delayed message doesn't arrive when it's no longer useful. Set it here only alongside `send_now` or `scheduled_at`, because the window runs from the send. On a plain draft, set it on the [send](/integrations/api/app/tag/send-messages/sendnewsletter/) or [schedule](/integrations/api/app/tag/send-messages/schedulenewsletter/) call instead.\n"
           },
           "rate_limit_email_rate": {
             "type": "integer",
@@ -11529,7 +11529,7 @@
           "recipient_file_url": {
             "type": "string",
             "format": "uri",
-            "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a one-time send](/integrations/api/app/tag/newsletters/getNewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/tag/send-messages/sendNewsletter/) or [schedule](/integrations/api/app/tag/send-messages/scheduleNewsletter/).\n"
+            "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a one-time send](/integrations/api/app/tag/newsletters/getnewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/tag/send-messages/sendnewsletter/) or [schedule](/integrations/api/app/tag/send-messages/schedulenewsletter/).\n"
           },
           "recipients": {
             "type": "object",
@@ -11674,7 +11674,7 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 2592000,
-            "description": "A send window in seconds, or `0` for no expiry. Customer.io stops delivering the one-time send once the window closes, so a delayed message doesn't arrive when it's no longer useful. Set it here only alongside `send_now` or `scheduled_at`, because the window runs from the send. On a plain draft, set it on the [send](/integrations/api/app/tag/send-messages/sendNewsletter/) or [schedule](/integrations/api/app/tag/send-messages/scheduleNewsletter/) call instead.\n"
+            "description": "A send window in seconds, or `0` for no expiry. Customer.io stops delivering the one-time send once the window closes, so a delayed message doesn't arrive when it's no longer useful. Set it here only alongside `send_now` or `scheduled_at`, because the window runs from the send. On a plain draft, set it on the [send](/integrations/api/app/tag/send-messages/sendnewsletter/) or [schedule](/integrations/api/app/tag/send-messages/schedulenewsletter/) call instead.\n"
           },
           "rate_limit_email_rate": {
             "type": "integer",
@@ -11697,7 +11697,7 @@
           "recipient_file_url": {
             "type": "string",
             "format": "uri",
-            "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a one-time send](/integrations/api/app/tag/newsletters/getNewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/tag/send-messages/sendNewsletter/) or [schedule](/integrations/api/app/tag/send-messages/scheduleNewsletter/).\n"
+            "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a one-time send](/integrations/api/app/tag/newsletters/getnewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/tag/send-messages/sendnewsletter/) or [schedule](/integrations/api/app/tag/send-messages/schedulenewsletter/).\n"
           },
           "recipients": {
             "type": "object",
@@ -12249,7 +12249,7 @@
             ],
             "format": "unix timestamp",
             "readOnly": true,
-            "description": "When the one-time send is scheduled to go out, or `null` if it has no active schedule. Always included.\n\n- A paused one-time send keeps its schedule, so this still has a value while `send_state` is `paused`.\n- After sending starts, this stores the next scheduled send if there is one, like the next timezone batch or the remainder of an A/B test.\n- When `tz_match_enabled` is `true`, the `scheduled_at` property is the time you asked for in the [schedule request](/integrations/api/app/tag/send-messages/scheduleNewsletter/) until sending starts.\n- If you send immediately instead of scheduling, there's a short delay before Customer.io starts sending. During that delay, `scheduled_at` isn't `null` and isn't a future time: it's the time you made the request, an earlier time, or `0`.\n- While Customer.io [holds the send](/messaging/send/broadcasts/one-time-sends/#queued-sends) until its segments finish building, this is the next time Customer.io checks the segments.\n"
+            "description": "When the one-time send is scheduled to go out, or `null` if it has no active schedule. Always included.\n\n- A paused one-time send keeps its schedule, so this still has a value while `send_state` is `paused`.\n- After sending starts, this stores the next scheduled send if there is one, like the next timezone batch or the remainder of an A/B test.\n- When `tz_match_enabled` is `true`, the `scheduled_at` property is the time you asked for in the [schedule request](/integrations/api/app/tag/send-messages/schedulenewsletter/) until sending starts.\n- If you send immediately instead of scheduling, there's a short delay before Customer.io starts sending. During that delay, `scheduled_at` isn't `null` and isn't a future time: it's the time you made the request, an earlier time, or `0`.\n- While Customer.io [holds the send](/messaging/send/broadcasts/one-time-sends/#queued-sends) until its segments finish building, this is the next time Customer.io checks the segments.\n"
           },
           "send_state": {
             "type": "string",
@@ -45601,7 +45601,7 @@
               "web",
               "all_and_web"
             ],
-            "description": "The devices this send goes to, overriding the platform saved on the transactional message for this request only. `all` is iOS and Android, `web` is browsers only, and `all_and_web` is iOS, Android, and browsers. If you leave it out, the send uses the message's platform; with `auto_create`, a new message keeps the platform of its first request. Values other than `all` require web push keys for the workspace; without them, the request fails with `400`. We're retiring `web` and `all_and_web` for this endpoint. To send to browsers, use a web push message and [`POST /v1/send/web_push`](/integrations/api/app/tag/send-messages/sendWebPush/). **Sunsetting on December 31, 2026**"
+            "description": "The devices this send goes to, overriding the platform saved on the transactional message for this request only. `all` is iOS and Android, `web` is browsers only, and `all_and_web` is iOS, Android, and browsers. If you leave it out, the send uses the message's platform; with `auto_create`, a new message keeps the platform of its first request. Values other than `all` require web push keys for the workspace; without them, the request fails with `400`. We're retiring `web` and `all_and_web` for this endpoint. To send to browsers, use a web push message and [`POST /v1/send/web_push`](/integrations/api/app/tag/send-messages/sendwebpush/). **Sunsetting on December 31, 2026**"
           },
           "queue_draft": {
             "x-scalar-ignore": true,
@@ -46703,7 +46703,7 @@
               "from_id": {
                 "x-scalar-ignore": true,
                 "type": "integer",
-                "description": "The identifier of the `from` address, commonly known as the \"sender\". Use [List sender identities](/integrations/api/app/tag/sender-identities/listSenders/) to find valid IDs.",
+                "description": "The identifier of the `from` address, commonly known as the \"sender\". Use [List sender identities](/integrations/api/app/tag/sender-identities/listsenders/) to find valid IDs.",
                 "example": 1
               },
               "preheader_text": {
@@ -46721,7 +46721,7 @@
                   "integer",
                   "null"
                 ],
-                "description": "The identifier for the `reply_to` address, if applicable. Use [List sender identities](/integrations/api/app/tag/sender-identities/listSenders/) to find valid IDs.",
+                "description": "The identifier for the `reply_to` address, if applicable. Use [List sender identities](/integrations/api/app/tag/sender-identities/listsenders/) to find valid IDs.",
                 "example": 38
               },
               "subject": {
@@ -46890,7 +46890,7 @@
           {
             "x-scalar-ignore": true,
             "title": "In-App",
-            "description": "You can't update in-app message content through the API—you can only set it when you [create the message](/integrations/api/app/tag/newsletters/createNewsletter/). Use the message editor to update the content of your message.\n",
+            "description": "You can't update in-app message content through the API—you can only set it when you [create the message](/integrations/api/app/tag/newsletters/createnewsletter/). Use the message editor to update the content of your message.\n",
             "properties": {
               "type": {
                 "x-scalar-ignore": true,
@@ -46914,7 +46914,7 @@
           {
             "x-scalar-ignore": true,
             "title": "Inbox message",
-            "description": "You can't update inbox message content through the API—you can only set it when you [create the message](/integrations/api/app/tag/newsletters/createNewsletter/). Use the message editor to update the content of your inbox message.\n",
+            "description": "You can't update inbox message content through the API—you can only set it when you [create the message](/integrations/api/app/tag/newsletters/createnewsletter/). Use the message editor to update the content of your inbox message.\n",
             "properties": {
               "type": {
                 "x-scalar-ignore": true,
@@ -46998,7 +46998,7 @@
           "from_id": {
             "x-scalar-ignore": true,
             "type": "integer",
-            "description": "The identifier of the `from` address, commonly known as the \"sender\". Use [List sender identities](/integrations/api/app/tag/sender-identities/listSenders/) to find valid IDs.",
+            "description": "The identifier of the `from` address, commonly known as the \"sender\". Use [List sender identities](/integrations/api/app/tag/sender-identities/listsenders/) to find valid IDs.",
             "example": 1
           },
           "preheader_text": {
@@ -47016,7 +47016,7 @@
               "integer",
               "null"
             ],
-            "description": "The identifier for the `reply_to` address, if applicable. Use [List sender identities](/integrations/api/app/tag/sender-identities/listSenders/) to find valid IDs.",
+            "description": "The identifier for the `reply_to` address, if applicable. Use [List sender identities](/integrations/api/app/tag/sender-identities/listsenders/) to find valid IDs.",
             "example": 38
           },
           "subject": {
@@ -47142,7 +47142,7 @@
       "updateInAppContent": {
         "x-scalar-ignore": true,
         "title": "In-App",
-        "description": "You can't update in-app message content through the API—you can only set it when you [create the message](/integrations/api/app/tag/newsletters/createNewsletter/). Use the message editor to update the content of your message.\n",
+        "description": "You can't update in-app message content through the API—you can only set it when you [create the message](/integrations/api/app/tag/newsletters/createnewsletter/). Use the message editor to update the content of your message.\n",
         "properties": {
           "deduplicate_id": {
             "x-scalar-ignore": true,
@@ -47166,7 +47166,7 @@
       "updateInboxContent": {
         "x-scalar-ignore": true,
         "title": "Inbox message",
-        "description": "You can't update inbox message content through the API—you can only set it when you [create the message](/integrations/api/app/tag/newsletters/createNewsletter/). Use the message editor to update the content of your inbox message.\n",
+        "description": "You can't update inbox message content through the API—you can only set it when you [create the message](/integrations/api/app/tag/newsletters/createnewsletter/). Use the message editor to update the content of your inbox message.\n",
         "properties": {
           "deduplicate_id": {
             "x-scalar-ignore": true,
@@ -47288,7 +47288,7 @@
           "from_id": {
             "x-scalar-ignore": true,
             "type": "integer",
-            "description": "The identifier of the `from` address, commonly known as the \"sender\". Use [List sender identities](/integrations/api/app/tag/sender-identities/listSenders/) to find valid IDs.",
+            "description": "The identifier of the `from` address, commonly known as the \"sender\". Use [List sender identities](/integrations/api/app/tag/sender-identities/listsenders/) to find valid IDs.",
             "example": 1
           },
           "headers": {
@@ -47366,7 +47366,7 @@
               "integer",
               "null"
             ],
-            "description": "The identifier for the `reply_to` address, if applicable. Use [List sender identities](/integrations/api/app/tag/sender-identities/listSenders/) to find valid IDs.",
+            "description": "The identifier for the `reply_to` address, if applicable. Use [List sender identities](/integrations/api/app/tag/sender-identities/listsenders/) to find valid IDs.",
             "example": 38
           },
           "subject": {
@@ -47442,7 +47442,7 @@
           "from_id": {
             "x-scalar-ignore": true,
             "type": "integer",
-            "description": "The identifier of the `from` address, commonly known as the \"sender\". Use [List sender identities](/integrations/api/app/tag/sender-identities/listSenders/) to find valid IDs.",
+            "description": "The identifier of the `from` address, commonly known as the \"sender\". Use [List sender identities](/integrations/api/app/tag/sender-identities/listsenders/) to find valid IDs.",
             "example": 1
           },
           "id": {
@@ -47513,7 +47513,7 @@
               "integer",
               "null"
             ],
-            "description": "The identifier for the `reply_to` address, if applicable. Use [List sender identities](/integrations/api/app/tag/sender-identities/listSenders/) to find valid IDs.",
+            "description": "The identifier for the `reply_to` address, if applicable. Use [List sender identities](/integrations/api/app/tag/sender-identities/listsenders/) to find valid IDs.",
             "example": 38
           },
           "subject": {
@@ -47642,7 +47642,7 @@
       "from_id": {
         "x-scalar-ignore": true,
         "type": "integer",
-        "description": "The identifier of the `from` address, commonly known as the \"sender\". Use [List sender identities](/integrations/api/app/tag/sender-identities/listSenders/) to find valid IDs.",
+        "description": "The identifier of the `from` address, commonly known as the \"sender\". Use [List sender identities](/integrations/api/app/tag/sender-identities/listsenders/) to find valid IDs.",
         "example": 1
       },
       "reply_to": {
@@ -47670,7 +47670,7 @@
           "integer",
           "null"
         ],
-        "description": "The identifier for the `reply_to` address, if applicable. Use [List sender identities](/integrations/api/app/tag/sender-identities/listSenders/) to find valid IDs.",
+        "description": "The identifier for the `reply_to` address, if applicable. Use [List sender identities](/integrations/api/app/tag/sender-identities/listsenders/) to find valid IDs.",
         "example": 38
       },
       "preprocessor": {
@@ -48747,7 +48747,7 @@
           "from_id": {
             "x-scalar-ignore": true,
             "type": "integer",
-            "description": "The identifier of the `from` address, commonly known as the \"sender\". Use [List sender identities](/integrations/api/app/tag/sender-identities/listSenders/) to find valid IDs.",
+            "description": "The identifier of the `from` address, commonly known as the \"sender\". Use [List sender identities](/integrations/api/app/tag/sender-identities/listsenders/) to find valid IDs.",
             "example": 1
           },
           "id": {
@@ -48808,7 +48808,7 @@
               "integer",
               "null"
             ],
-            "description": "The identifier for the `reply_to` address, if applicable. Use [List sender identities](/integrations/api/app/tag/sender-identities/listSenders/) to find valid IDs.",
+            "description": "The identifier for the `reply_to` address, if applicable. Use [List sender identities](/integrations/api/app/tag/sender-identities/listsenders/) to find valid IDs.",
             "example": 38
           },
           "sending_state": {
@@ -48915,7 +48915,7 @@
               "from_id": {
                 "x-scalar-ignore": true,
                 "type": "integer",
-                "description": "The identifier of the `from` address, commonly known as the \"sender\". Use [List sender identities](/integrations/api/app/tag/sender-identities/listSenders/) to find valid IDs.",
+                "description": "The identifier of the `from` address, commonly known as the \"sender\". Use [List sender identities](/integrations/api/app/tag/sender-identities/listsenders/) to find valid IDs.",
                 "example": 1
               },
               "headers": {
@@ -49000,7 +49000,7 @@
                   "integer",
                   "null"
                 ],
-                "description": "The identifier for the `reply_to` address, if applicable. Use [List sender identities](/integrations/api/app/tag/sender-identities/listSenders/) to find valid IDs.",
+                "description": "The identifier for the `reply_to` address, if applicable. Use [List sender identities](/integrations/api/app/tag/sender-identities/listsenders/) to find valid IDs.",
                 "example": 38
               },
               "sending_state": {
@@ -49398,7 +49398,7 @@
               "from_id": {
                 "x-scalar-ignore": true,
                 "type": "integer",
-                "description": "The identifier of the `from` address, commonly known as the \"sender\". Use [List sender identities](/integrations/api/app/tag/sender-identities/listSenders/) to find valid IDs.",
+                "description": "The identifier of the `from` address, commonly known as the \"sender\". Use [List sender identities](/integrations/api/app/tag/sender-identities/listsenders/) to find valid IDs.",
                 "example": 1
               },
               "headers": {
@@ -49473,7 +49473,7 @@
                   "integer",
                   "null"
                 ],
-                "description": "The identifier for the `reply_to` address, if applicable. Use [List sender identities](/integrations/api/app/tag/sender-identities/listSenders/) to find valid IDs.",
+                "description": "The identifier for the `reply_to` address, if applicable. Use [List sender identities](/integrations/api/app/tag/sender-identities/listsenders/) to find valid IDs.",
                 "example": 38
               },
               "sending_state": {
@@ -49876,7 +49876,7 @@
           "from_id": {
             "x-scalar-ignore": true,
             "type": "integer",
-            "description": "The identifier of the `from` address, commonly known as the \"sender\". Use [List sender identities](/integrations/api/app/tag/sender-identities/listSenders/) to find valid IDs.",
+            "description": "The identifier of the `from` address, commonly known as the \"sender\". Use [List sender identities](/integrations/api/app/tag/sender-identities/listsenders/) to find valid IDs.",
             "example": 1
           },
           "headers": {
@@ -49960,7 +49960,7 @@
               "integer",
               "null"
             ],
-            "description": "The identifier for the `reply_to` address, if applicable. Use [List sender identities](/integrations/api/app/tag/sender-identities/listSenders/) to find valid IDs.",
+            "description": "The identifier for the `reply_to` address, if applicable. Use [List sender identities](/integrations/api/app/tag/sender-identities/listsenders/) to find valid IDs.",
             "example": 38
           },
           "subject": {
@@ -50037,7 +50037,7 @@
           "from_id": {
             "x-scalar-ignore": true,
             "type": "integer",
-            "description": "The identifier of the `from` address, commonly known as the \"sender\". Use [List sender identities](/integrations/api/app/tag/sender-identities/listSenders/) to find valid IDs.",
+            "description": "The identifier of the `from` address, commonly known as the \"sender\". Use [List sender identities](/integrations/api/app/tag/sender-identities/listsenders/) to find valid IDs.",
             "example": 1
           },
           "headers": {
@@ -50104,7 +50104,7 @@
               "integer",
               "null"
             ],
-            "description": "The identifier for the `reply_to` address, if applicable. Use [List sender identities](/integrations/api/app/tag/sender-identities/listSenders/) to find valid IDs.",
+            "description": "The identifier for the `reply_to` address, if applicable. Use [List sender identities](/integrations/api/app/tag/sender-identities/listsenders/) to find valid IDs.",
             "example": 38
           },
           "subject": {
@@ -50182,7 +50182,7 @@
           "from_id": {
             "x-scalar-ignore": true,
             "type": "integer",
-            "description": "The identifier of the `from` address, commonly known as the \"sender\". Use [List sender identities](/integrations/api/app/tag/sender-identities/listSenders/) to find valid IDs.",
+            "description": "The identifier of the `from` address, commonly known as the \"sender\". Use [List sender identities](/integrations/api/app/tag/sender-identities/listsenders/) to find valid IDs.",
             "example": 1
           },
           "id": {
@@ -50242,7 +50242,7 @@
               "integer",
               "null"
             ],
-            "description": "The identifier for the `reply_to` address, if applicable. Use [List sender identities](/integrations/api/app/tag/sender-identities/listSenders/) to find valid IDs.",
+            "description": "The identifier for the `reply_to` address, if applicable. Use [List sender identities](/integrations/api/app/tag/sender-identities/listsenders/) to find valid IDs.",
             "example": 38
           },
           "subject": {
@@ -50522,7 +50522,7 @@
               "from_id": {
                 "x-scalar-ignore": true,
                 "type": "integer",
-                "description": "The identifier of the `from` address, commonly known as the \"sender\". Use [List sender identities](/integrations/api/app/tag/sender-identities/listSenders/) to find valid IDs.",
+                "description": "The identifier of the `from` address, commonly known as the \"sender\". Use [List sender identities](/integrations/api/app/tag/sender-identities/listsenders/) to find valid IDs.",
                 "example": 1
               },
               "headers": {
@@ -50614,7 +50614,7 @@
                   "integer",
                   "null"
                 ],
-                "description": "The identifier for the `reply_to` address, if applicable. Use [List sender identities](/integrations/api/app/tag/sender-identities/listSenders/) to find valid IDs.",
+                "description": "The identifier for the `reply_to` address, if applicable. Use [List sender identities](/integrations/api/app/tag/sender-identities/listsenders/) to find valid IDs.",
                 "example": 38
               },
               "sending_state": {
@@ -51039,7 +51039,7 @@
               "from_id": {
                 "x-scalar-ignore": true,
                 "type": "integer",
-                "description": "The identifier of the `from` address, commonly known as the \"sender\". Use [List sender identities](/integrations/api/app/tag/sender-identities/listSenders/) to find valid IDs.",
+                "description": "The identifier of the `from` address, commonly known as the \"sender\". Use [List sender identities](/integrations/api/app/tag/sender-identities/listsenders/) to find valid IDs.",
                 "example": 1
               },
               "headers": {
@@ -51121,7 +51121,7 @@
                   "integer",
                   "null"
                 ],
-                "description": "The identifier for the `reply_to` address, if applicable. Use [List sender identities](/integrations/api/app/tag/sender-identities/listSenders/) to find valid IDs.",
+                "description": "The identifier for the `reply_to` address, if applicable. Use [List sender identities](/integrations/api/app/tag/sender-identities/listsenders/) to find valid IDs.",
                 "example": 38
               },
               "sending_state": {
@@ -56630,7 +56630,7 @@
                         "description": "Contains active topics in your workspace, named `topic_<id>`.",
                         "additionalProperties": {
                           "x-additionalPropertiesName": "topic_<id>",
-                          "description": "Boolean preference for a topic named `topic_<id>`; `true` subscribes, `false` unsubscribes, and empty or missing values use the topic default. Find topic IDs with [getTopics](/integrations/api/app/tag/subscription-center/getTopics/).",
+                          "description": "Boolean preference for a topic named `topic_<id>`; `true` subscribes, `false` unsubscribes, and empty or missing values use the topic default. Find topic IDs with [getTopics](/integrations/api/app/tag/subscription-center/gettopics/).",
                           "type": "boolean"
                         }
                       }
@@ -58320,7 +58320,7 @@
                 "description": "Contains active topics in your workspace, named `topic_<id>`.",
                 "additionalProperties": {
                   "x-additionalPropertiesName": "topic_<id>",
-                  "description": "Boolean preference for a topic named `topic_<id>`; `true` subscribes, `false` unsubscribes, and empty or missing values use the topic default. Find topic IDs with [getTopics](/integrations/api/app/tag/subscription-center/getTopics/).",
+                  "description": "Boolean preference for a topic named `topic_<id>`; `true` subscribes, `false` unsubscribes, and empty or missing values use the topic default. Find topic IDs with [getTopics](/integrations/api/app/tag/subscription-center/gettopics/).",
                   "type": "boolean"
                 }
               }
@@ -59417,7 +59417,7 @@
                     "description": "Contains active topics in your workspace, named `topic_<id>`.",
                     "additionalProperties": {
                       "x-additionalPropertiesName": "topic_<id>",
-                      "description": "Boolean preference for a topic named `topic_<id>`; `true` subscribes, `false` unsubscribes, and empty or missing values use the topic default. Find topic IDs with [getTopics](/integrations/api/app/tag/subscription-center/getTopics/).",
+                      "description": "Boolean preference for a topic named `topic_<id>`; `true` subscribes, `false` unsubscribes, and empty or missing values use the topic default. Find topic IDs with [getTopics](/integrations/api/app/tag/subscription-center/gettopics/).",
                       "type": "boolean"
                     }
                   }
@@ -61087,7 +61087,7 @@
             "description": "Contains active topics in your workspace, named `topic_<id>`.",
             "additionalProperties": {
               "x-additionalPropertiesName": "topic_<id>",
-              "description": "Boolean preference for a topic named `topic_<id>`; `true` subscribes, `false` unsubscribes, and empty or missing values use the topic default. Find topic IDs with [getTopics](/integrations/api/app/tag/subscription-center/getTopics/).",
+              "description": "Boolean preference for a topic named `topic_<id>`; `true` subscribes, `false` unsubscribes, and empty or missing values use the topic default. Find topic IDs with [getTopics](/integrations/api/app/tag/subscription-center/gettopics/).",
               "type": "boolean"
             }
           }
@@ -61653,7 +61653,7 @@
     {
       "name": "Track Segments",
       "x-displayName": "Segments",
-      "description": "Manual segments are lists of people that you incorporate using the API or by uploading CSVs. You can add people to, or remove people from, manual segments with these endpoints. These endpoints do _not_ let you modify data-driven segments.\n\n**NOTE**: These endpoints do not yet support workspaces that use both `email` and `id` as identifiers.\n\nA segment must exist before you can add people to it. You can create manual segments using the [App API `/segments` endpoints](/integrations/api/app/tag/segments/createManSegment/).\n"
+      "description": "Manual segments are lists of people that you incorporate using the API or by uploading CSVs. You can add people to, or remove people from, manual segments with these endpoints. These endpoints do _not_ let you modify data-driven segments.\n\n**NOTE**: These endpoints do not yet support workspaces that use both `email` and `id` as identifiers.\n\nA segment must exist before you can add people to it. You can create manual segments using the [App API `/segments` endpoints](/integrations/api/app/tag/segments/createmansegment/).\n"
     },
     {
       "name": "Forms",
@@ -61925,7 +61925,7 @@
                         "description": "Contains active topics in your workspace, named `topic_<id>`.",
                         "additionalProperties": {
                           "x-additionalPropertiesName": "topic_<id>",
-                          "description": "Each property is a boolean named `topic_<id>`. Topic `id` values begin at `1` and increment for each new topic. You can find your topic ids in [Workspace Settings](https://fly.customer.io/workspaces/last/settings/subscription_center/topics) or by querying our [App API](/integrations/api/app/tag/subscription-center/getTopics/). For each boolean, `true` means that a person is subscribed to the topic; false means they are unsubscribed. An empty or missing value reverts to the default preference for the topic (opt-in or opt-out).",
+                          "description": "Each property is a boolean named `topic_<id>`. Topic `id` values begin at `1` and increment for each new topic. You can find your topic ids in [Workspace Settings](https://fly.customer.io/workspaces/last/settings/subscription_center/topics) or by querying our [App API](/integrations/api/app/tag/subscription-center/gettopics/). For each boolean, `true` means that a person is subscribed to the topic; false means they are unsubscribed. An empty or missing value reverts to the default preference for the topic (opt-in or opt-out).",
                           "type": "boolean"
                         }
                       }
@@ -63946,7 +63946,7 @@
         ],
         "operationId": "add_to_segment",
         "summary": "Add people to a manual segment",
-        "description": "Add people to a manual segment by ID. You are limited to 1000 customer IDs per request.\n\nThis endpoint lets you add people to manual segments, but a segment must exist before you can add people to it. You can create and find manual segments using the [App API](/integrations/api/app/tag/segments/createManSegment/).\n\nWhen you call this API, you can pass an `id_type` query parameter to set the type of identifier you want to use: `id`, `email`, `cio_id`, or `phone`. If you don't pass this parameter, it defaults to `id`. The request body always uses `ids`, whichever type you choose, and every value in `ids` must be of that type.\n\nThis endpoint doesn't check that the people in `ids` exist before it returns a response, and it doesn't create new profiles.\n\nYour workspace must support [`email` or `phone` as identifiers](/accounts/workspaces/overview/#migrate-workspace) to support these values. These are on by default in new workspaces.\n\n**NOTE**: You cannot add people to data-driven segments using the API. See [our documentation on segments](/journeys/segmentation/segments) for more information about segments.\n",
+        "description": "Add people to a manual segment by ID. You are limited to 1000 customer IDs per request.\n\nThis endpoint lets you add people to manual segments, but a segment must exist before you can add people to it. You can create and find manual segments using the [App API](/integrations/api/app/tag/segments/createmansegment/).\n\nWhen you call this API, you can pass an `id_type` query parameter to set the type of identifier you want to use: `id`, `email`, `cio_id`, or `phone`. If you don't pass this parameter, it defaults to `id`. The request body always uses `ids`, whichever type you choose, and every value in `ids` must be of that type.\n\nThis endpoint doesn't check that the people in `ids` exist before it returns a response, and it doesn't create new profiles.\n\nYour workspace must support [`email` or `phone` as identifiers](/accounts/workspaces/overview/#migrate-workspace) to support these values. These are on by default in new workspaces.\n\n**NOTE**: You cannot add people to data-driven segments using the API. See [our documentation on segments](/journeys/segmentation/segments) for more information about segments.\n",
         "servers": [
           {
             "url": "https://track.customer.io",
@@ -64317,7 +64317,7 @@
                                     "description": "Contains active topics in your workspace, named `topic_<id>`.",
                                     "additionalProperties": {
                                       "x-additionalPropertiesName": "topic_<id>",
-                                      "description": "Boolean preference for a topic named `topic_<id>`; `true` subscribes, `false` unsubscribes, and empty or missing values use the topic default. Find topic IDs with [getTopics](/integrations/api/app/tag/subscription-center/getTopics/).",
+                                      "description": "Boolean preference for a topic named `topic_<id>`; `true` subscribes, `false` unsubscribes, and empty or missing values use the topic default. Find topic IDs with [getTopics](/integrations/api/app/tag/subscription-center/gettopics/).",
                                       "type": "boolean"
                                     }
                                   }
@@ -66873,7 +66873,7 @@
                                           "description": "Contains active topics in your workspace, named `topic_<id>`.",
                                           "additionalProperties": {
                                             "x-additionalPropertiesName": "topic_<id>",
-                                            "description": "Boolean preference for a topic named `topic_<id>`; `true` subscribes, `false` unsubscribes, and empty or missing values use the topic default. Find topic IDs with [getTopics](/integrations/api/app/tag/subscription-center/getTopics/).",
+                                            "description": "Boolean preference for a topic named `topic_<id>`; `true` subscribes, `false` unsubscribes, and empty or missing values use the topic default. Find topic IDs with [getTopics](/integrations/api/app/tag/subscription-center/gettopics/).",
                                             "type": "boolean"
                                           }
                                         }
