@@ -13052,7 +13052,7 @@
           },
           "rate_limit": {
             "type": "object",
-            "description": "Lets people enter the broadcast at a fixed rate instead of all at the same time. For a broadcast with one message, this is the send rate. Later messages in a longer workflow follow your workflow and can go out faster. We determine your audience once, on the first run, and the trigger counts toward your queue limit until everyone enters, the send expires, or you cancel it. See [Limit the send rate](/messaging/send/broadcasts/api-triggered-broadcasts/#rate-limit).\n",
+            "description": "Lets people enter the broadcast at a fixed rate instead of all at the same time. For a broadcast with one message, this is the send rate. Later messages in a longer workflow follow your workflow and can go out faster. We determine your audience once, on the first run. See [Limit the send rate](/messaging/send/automations/api-triggered-automations/set-up/#rate-limit).\n",
             "required": [
               "rate",
               "period"
@@ -23608,7 +23608,7 @@
               },
               "rate_limit": {
                 "type": "object",
-                "description": "Lets people enter the broadcast at a fixed rate instead of all at the same time. For a broadcast with one message, this is the send rate. Later messages in a longer workflow follow your workflow and can go out faster. We determine your audience once, on the first run, and the trigger counts toward your queue limit until everyone enters, the send expires, or you cancel it. See [Limit the send rate](/messaging/send/broadcasts/api-triggered-broadcasts/#rate-limit).\n",
+                "description": "Lets people enter the broadcast at a fixed rate instead of all at the same time. For a broadcast with one message, this is the send rate. Later messages in a longer workflow follow your workflow and can go out faster. We determine your audience once, on the first run. See [Limit the send rate](/messaging/send/automations/api-triggered-automations/set-up/#rate-limit).\n",
                 "required": [
                   "rate",
                   "period"
@@ -28679,7 +28679,7 @@
               },
               "rate_limit": {
                 "type": "object",
-                "description": "Lets people enter the broadcast at a fixed rate instead of all at the same time. For a broadcast with one message, this is the send rate. Later messages in a longer workflow follow your workflow and can go out faster. We determine your audience once, on the first run, and the trigger counts toward your queue limit until everyone enters, the send expires, or you cancel it. See [Limit the send rate](/messaging/send/broadcasts/api-triggered-broadcasts/#rate-limit).\n",
+                "description": "Lets people enter the broadcast at a fixed rate instead of all at the same time. For a broadcast with one message, this is the send rate. Later messages in a longer workflow follow your workflow and can go out faster. We determine your audience once, on the first run. See [Limit the send rate](/messaging/send/automations/api-triggered-automations/set-up/#rate-limit).\n",
                 "required": [
                   "rate",
                   "period"
@@ -31819,7 +31819,7 @@
               },
               "rate_limit": {
                 "type": "object",
-                "description": "Lets people enter the broadcast at a fixed rate instead of all at the same time. For a broadcast with one message, this is the send rate. Later messages in a longer workflow follow your workflow and can go out faster. We determine your audience once, on the first run, and the trigger counts toward your queue limit until everyone enters, the send expires, or you cancel it. See [Limit the send rate](/messaging/send/broadcasts/api-triggered-broadcasts/#rate-limit).\n",
+                "description": "Lets people enter the broadcast at a fixed rate instead of all at the same time. For a broadcast with one message, this is the send rate. Later messages in a longer workflow follow your workflow and can go out faster. We determine your audience once, on the first run. See [Limit the send rate](/messaging/send/automations/api-triggered-automations/set-up/#rate-limit).\n",
                 "required": [
                   "rate",
                   "period"
@@ -34958,7 +34958,7 @@
               },
               "rate_limit": {
                 "type": "object",
-                "description": "Lets people enter the broadcast at a fixed rate instead of all at the same time. For a broadcast with one message, this is the send rate. Later messages in a longer workflow follow your workflow and can go out faster. We determine your audience once, on the first run, and the trigger counts toward your queue limit until everyone enters, the send expires, or you cancel it. See [Limit the send rate](/messaging/send/broadcasts/api-triggered-broadcasts/#rate-limit).\n",
+                "description": "Lets people enter the broadcast at a fixed rate instead of all at the same time. For a broadcast with one message, this is the send rate. Later messages in a longer workflow follow your workflow and can go out faster. We determine your audience once, on the first run. See [Limit the send rate](/messaging/send/automations/api-triggered-automations/set-up/#rate-limit).\n",
                 "required": [
                   "rate",
                   "period"
@@ -38092,7 +38092,7 @@
               },
               "rate_limit": {
                 "type": "object",
-                "description": "Lets people enter the broadcast at a fixed rate instead of all at the same time. For a broadcast with one message, this is the send rate. Later messages in a longer workflow follow your workflow and can go out faster. We determine your audience once, on the first run, and the trigger counts toward your queue limit until everyone enters, the send expires, or you cancel it. See [Limit the send rate](/messaging/send/broadcasts/api-triggered-broadcasts/#rate-limit).\n",
+                "description": "Lets people enter the broadcast at a fixed rate instead of all at the same time. For a broadcast with one message, this is the send rate. Later messages in a longer workflow follow your workflow and can go out faster. We determine your audience once, on the first run. See [Limit the send rate](/messaging/send/automations/api-triggered-automations/set-up/#rate-limit).\n",
                 "required": [
                   "rate",
                   "period"
@@ -41344,7 +41344,7 @@
               },
               "rate_limit": {
                 "type": "object",
-                "description": "Lets people enter the broadcast at a fixed rate instead of all at the same time. For a broadcast with one message, this is the send rate. Later messages in a longer workflow follow your workflow and can go out faster. We determine your audience once, on the first run, and the trigger counts toward your queue limit until everyone enters, the send expires, or you cancel it. See [Limit the send rate](/messaging/send/broadcasts/api-triggered-broadcasts/#rate-limit).\n",
+                "description": "Lets people enter the broadcast at a fixed rate instead of all at the same time. For a broadcast with one message, this is the send rate. Later messages in a longer workflow follow your workflow and can go out faster. We determine your audience once, on the first run. See [Limit the send rate](/messaging/send/automations/api-triggered-automations/set-up/#rate-limit).\n",
                 "required": [
                   "rate",
                   "period"
@@ -44492,7 +44492,7 @@
               },
               "rate_limit": {
                 "type": "object",
-                "description": "Lets people enter the broadcast at a fixed rate instead of all at the same time. For a broadcast with one message, this is the send rate. Later messages in a longer workflow follow your workflow and can go out faster. We determine your audience once, on the first run, and the trigger counts toward your queue limit until everyone enters, the send expires, or you cancel it. See [Limit the send rate](/messaging/send/broadcasts/api-triggered-broadcasts/#rate-limit).\n",
+                "description": "Lets people enter the broadcast at a fixed rate instead of all at the same time. For a broadcast with one message, this is the send rate. Later messages in a longer workflow follow your workflow and can go out faster. We determine your audience once, on the first run. See [Limit the send rate](/messaging/send/automations/api-triggered-automations/set-up/#rate-limit).\n",
                 "required": [
                   "rate",
                   "period"
@@ -201694,7 +201694,7 @@
                       },
                       "rate_limit": {
                         "type": "object",
-                        "description": "Lets people enter the broadcast at a fixed rate instead of all at the same time. For a broadcast with one message, this is the send rate. Later messages in a longer workflow follow your workflow and can go out faster. We determine your audience once, on the first run, and the trigger counts toward your queue limit until everyone enters, the send expires, or you cancel it. See [Limit the send rate](/messaging/send/broadcasts/api-triggered-broadcasts/#rate-limit).\n",
+                        "description": "Lets people enter the broadcast at a fixed rate instead of all at the same time. For a broadcast with one message, this is the send rate. Later messages in a longer workflow follow your workflow and can go out faster. We determine your audience once, on the first run. See [Limit the send rate](/messaging/send/automations/api-triggered-automations/set-up/#rate-limit).\n",
                         "required": [
                           "rate",
                           "period"
@@ -206765,7 +206765,7 @@
                       },
                       "rate_limit": {
                         "type": "object",
-                        "description": "Lets people enter the broadcast at a fixed rate instead of all at the same time. For a broadcast with one message, this is the send rate. Later messages in a longer workflow follow your workflow and can go out faster. We determine your audience once, on the first run, and the trigger counts toward your queue limit until everyone enters, the send expires, or you cancel it. See [Limit the send rate](/messaging/send/broadcasts/api-triggered-broadcasts/#rate-limit).\n",
+                        "description": "Lets people enter the broadcast at a fixed rate instead of all at the same time. For a broadcast with one message, this is the send rate. Later messages in a longer workflow follow your workflow and can go out faster. We determine your audience once, on the first run. See [Limit the send rate](/messaging/send/automations/api-triggered-automations/set-up/#rate-limit).\n",
                         "required": [
                           "rate",
                           "period"
@@ -209905,7 +209905,7 @@
                       },
                       "rate_limit": {
                         "type": "object",
-                        "description": "Lets people enter the broadcast at a fixed rate instead of all at the same time. For a broadcast with one message, this is the send rate. Later messages in a longer workflow follow your workflow and can go out faster. We determine your audience once, on the first run, and the trigger counts toward your queue limit until everyone enters, the send expires, or you cancel it. See [Limit the send rate](/messaging/send/broadcasts/api-triggered-broadcasts/#rate-limit).\n",
+                        "description": "Lets people enter the broadcast at a fixed rate instead of all at the same time. For a broadcast with one message, this is the send rate. Later messages in a longer workflow follow your workflow and can go out faster. We determine your audience once, on the first run. See [Limit the send rate](/messaging/send/automations/api-triggered-automations/set-up/#rate-limit).\n",
                         "required": [
                           "rate",
                           "period"
@@ -213044,7 +213044,7 @@
                       },
                       "rate_limit": {
                         "type": "object",
-                        "description": "Lets people enter the broadcast at a fixed rate instead of all at the same time. For a broadcast with one message, this is the send rate. Later messages in a longer workflow follow your workflow and can go out faster. We determine your audience once, on the first run, and the trigger counts toward your queue limit until everyone enters, the send expires, or you cancel it. See [Limit the send rate](/messaging/send/broadcasts/api-triggered-broadcasts/#rate-limit).\n",
+                        "description": "Lets people enter the broadcast at a fixed rate instead of all at the same time. For a broadcast with one message, this is the send rate. Later messages in a longer workflow follow your workflow and can go out faster. We determine your audience once, on the first run. See [Limit the send rate](/messaging/send/automations/api-triggered-automations/set-up/#rate-limit).\n",
                         "required": [
                           "rate",
                           "period"
@@ -216178,7 +216178,7 @@
                       },
                       "rate_limit": {
                         "type": "object",
-                        "description": "Lets people enter the broadcast at a fixed rate instead of all at the same time. For a broadcast with one message, this is the send rate. Later messages in a longer workflow follow your workflow and can go out faster. We determine your audience once, on the first run, and the trigger counts toward your queue limit until everyone enters, the send expires, or you cancel it. See [Limit the send rate](/messaging/send/broadcasts/api-triggered-broadcasts/#rate-limit).\n",
+                        "description": "Lets people enter the broadcast at a fixed rate instead of all at the same time. For a broadcast with one message, this is the send rate. Later messages in a longer workflow follow your workflow and can go out faster. We determine your audience once, on the first run. See [Limit the send rate](/messaging/send/automations/api-triggered-automations/set-up/#rate-limit).\n",
                         "required": [
                           "rate",
                           "period"
@@ -219430,7 +219430,7 @@
                       },
                       "rate_limit": {
                         "type": "object",
-                        "description": "Lets people enter the broadcast at a fixed rate instead of all at the same time. For a broadcast with one message, this is the send rate. Later messages in a longer workflow follow your workflow and can go out faster. We determine your audience once, on the first run, and the trigger counts toward your queue limit until everyone enters, the send expires, or you cancel it. See [Limit the send rate](/messaging/send/broadcasts/api-triggered-broadcasts/#rate-limit).\n",
+                        "description": "Lets people enter the broadcast at a fixed rate instead of all at the same time. For a broadcast with one message, this is the send rate. Later messages in a longer workflow follow your workflow and can go out faster. We determine your audience once, on the first run. See [Limit the send rate](/messaging/send/automations/api-triggered-automations/set-up/#rate-limit).\n",
                         "required": [
                           "rate",
                           "period"
@@ -222578,7 +222578,7 @@
                       },
                       "rate_limit": {
                         "type": "object",
-                        "description": "Lets people enter the broadcast at a fixed rate instead of all at the same time. For a broadcast with one message, this is the send rate. Later messages in a longer workflow follow your workflow and can go out faster. We determine your audience once, on the first run, and the trigger counts toward your queue limit until everyone enters, the send expires, or you cancel it. See [Limit the send rate](/messaging/send/broadcasts/api-triggered-broadcasts/#rate-limit).\n",
+                        "description": "Lets people enter the broadcast at a fixed rate instead of all at the same time. For a broadcast with one message, this is the send rate. Later messages in a longer workflow follow your workflow and can go out faster. We determine your audience once, on the first run. See [Limit the send rate](/messaging/send/automations/api-triggered-automations/set-up/#rate-limit).\n",
                         "required": [
                           "rate",
                           "period"
