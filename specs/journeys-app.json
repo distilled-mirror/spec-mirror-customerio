@@ -92,7 +92,7 @@
     {
       "name": "Reporting Webhooks",
       "x-displayName": "Reporting webhooks",
-      "description": "Set up webhooks to inform an external service about Customer.io events. Webhooks can notify you immediately when immediately when customer attributes change or when people open your messages.\n"
+      "description": "Set up webhooks to inform an external service about Customer.io events. Webhooks can notify you immediately when customer attributes change or when people open your messages.\n"
     },
     {
       "name": "Snippets",
@@ -101,7 +101,7 @@
     {
       "name": "Info",
       "x-displayName": "IP addresses",
-      "description": "Returns the list of addresses used by Customer.io. You must add add these addresses to your allowlist when using a custom SMTP provider and blocking unknown IP addresses.\n"
+      "description": "Returns the list of addresses used by Customer.io. You must add these addresses to your allowlist when using a custom SMTP provider and blocking unknown IP addresses.\n"
     },
     {
       "name": "Collections",
@@ -46764,6 +46764,11 @@
                       "attributes": {
                         "type": "object",
                         "description": "Attributes that you can reference to segment your audience—like a person's attributes, but specific to a device. These can be either the attributes defined below or custom key-value attributes.",
+                        "additionalProperties": {
+                          "x-additionalPropertiesName": "Custom Device Attributes",
+                          "description": "Custom properties that you want to associate with the device.",
+                          "type": "string"
+                        },
                         "properties": {
                           "_last_status": {
                             "type": "string",
@@ -46820,11 +46825,6 @@
                             "type": "string",
                             "description": "For a `web` device, the subscription's `p256dh` key, as the browser gives it in `subscription.toJSON()`. This is the base64url encoding of a 65-byte uncompressed P-256 public key."
                           }
-                        },
-                        "additionalProperties": {
-                          "x-additionalPropertiesName": "Custom Device Attributes",
-                          "description": "Custom properties that you want to associate with the device.",
-                          "type": "string"
                         }
                       },
                       "last_used": {
@@ -72733,7 +72733,7 @@
             "Bearer-Auth": []
           }
         ],
-        "description": "This endpoint lets you upload a file containing people, events, objects, relationships, or geofences. It provides a handy way of adding and updating them in bulk. Uploading people, objects, or relationships is like performing an [`identify` call](/integrations/api/track/entity/) for each row in your CSV; uploading events is like performing a [`track` call](/integrations/api/track/track/). Uploading geofences adds or updates them in a geofence set, the same way an import in the UI does. Geofence imports are available on Premium and Enterprise plans.\n\nYou'll need to provide us the public URL of your file as a part of this operation. We recommend that you host your files from short-lived URLs. Ideally, your URLs will expire 2 hours after you initiate an import so that your customers' information doesn't remain publicly available after you've uploaded it to us.\n\nCheck out the file requirements based on what you're importing: [people](/journeys/people/uploading-people/#csv-requirements), [events](/journeys/people/uploading-people/#event-csv-requirements), [objects or relationships](/journeys/objects-data/objects/import-objects/#csv-requirements), and [geofences](/messaging/people/location/import-geofences/).\n\nThis endpoint performs some basic validation on the request and then queues the import for processing. The import happens in multiple stages after your request, and may even fail. You'll need to [lookup the status of the import](/integrations/api/app/getimport/) to check on its progress.\n\nRecords in your file might result in errors or warnings during the import. We make the errors and warnings available in CSV files that you can download via our export endpoints. [Lookup your import](/integrations/api/app/getimport/) to get download URLs for error and warning reports.\n",
+        "description": "This endpoint lets you upload a file containing people, events, devices, objects, relationships, or geofences. It provides a handy way of adding and updating data in bulk. Uploading people, objects, or relationships is like performing an [`identify` call](/integrations/api/track/entity/) for each row in your CSV; uploading events is like performing a [`track` call](/integrations/api/track/track/). Uploading devices adds a device token to each person in your CSV who already exists in your workspace and never creates people. Uploading geofences adds or updates geofences in a geofence set, the same way an import in the UI does. Geofence imports are available on Premium and Enterprise plans.\n\nYou'll need to provide us the public URL of your file as a part of this operation. We recommend that you host your files from short-lived URLs. Ideally, your URLs will expire 2 hours after you initiate an import so that your customers' information doesn't remain publicly available after you've uploaded it to us.\n\nCheck out the file requirements based on what you're importing: [people](/journeys/people/uploading-people/#csv-requirements), [events](/journeys/people/uploading-people/#event-csv-requirements), [devices](/messaging/channels/push/import-devices/#device-csv-requirements), [objects or relationships](/journeys/objects-data/objects/import-objects/#csv-requirements), and [geofences](/messaging/people/location/import-geofences/).\n\nThis endpoint performs some basic validation on the request and then queues the import for processing. The import happens in multiple stages after your request, and may even fail. You'll need to [lookup the status of the import](/integrations/api/app/getimport/) to check on its progress.\n\nRecords in your file might result in errors or warnings during the import. We make the errors and warnings available in CSV files that you can download via our export endpoints. [Lookup your import](/integrations/api/app/getimport/) to get download URLs for error and warning reports. A device import skips rows for people who don't exist and rows with a token that's already listed for another person in the file, and it imports the other rows. The error report lists the rows it skipped. Any other type of row error causes the whole device import to fail. See [rows that Customer.io doesn't import](/messaging/channels/push/import-devices/#device-row-errors).\n",
         "tags": [
           "Imports"
         ],
@@ -72846,6 +72846,49 @@
                               "all",
                               "only_new",
                               "only_existing"
+                            ]
+                          },
+                          "description": {
+                            "x-scalar-ignore": true,
+                            "type": "string",
+                            "description": "A helpful description that can help you find and recognize your import operation."
+                          }
+                        }
+                      },
+                      {
+                        "title": "device",
+                        "type": "object",
+                        "description": "Contains your import parameters for adding device tokens to people who already exist in your workspace. A device import doesn't support `data_to_process`.",
+                        "required": [
+                          "data_file_url",
+                          "name",
+                          "type",
+                          "identifier"
+                        ],
+                        "properties": {
+                          "data_file_url": {
+                            "type": "string",
+                            "description": "The URL of the CSV file you want to import. The file must have a `token` column, a `platform` column with the value `ios` or `android` in each row, and an `id` or `email` column that matches your `identifier`. You can add a `last_used` column with a Unix timestamp in seconds. Customer.io saves any other column as a device attribute. A column name can't start with an underscore (`_`) or be `apns_environment`."
+                          },
+                          "identifier": {
+                            "x-scalar-ignore": true,
+                            "type": "string",
+                            "description": "The type of identifier you want to use to identify people in your sheet—`id` or `email`. At least one column in the CSV must contain an identifier.",
+                            "enum": [
+                              "id",
+                              "email"
+                            ]
+                          },
+                          "name": {
+                            "x-scalar-ignore": true,
+                            "type": "string",
+                            "description": "A friendly name for your import. This helps you identify your import."
+                          },
+                          "type": {
+                            "type": "string",
+                            "description": "The type of import.",
+                            "enum": [
+                              "device"
                             ]
                           },
                           "description": {
@@ -73022,6 +73065,17 @@
                     }
                   }
                 },
+                "device": {
+                  "summary": "Import device tokens for existing people",
+                  "value": {
+                    "import": {
+                      "data_file_url": "https://example.com/exports/devices.csv",
+                      "identifier": "id",
+                      "name": "Tokens from my old provider",
+                      "type": "device"
+                    }
+                  }
+                },
                 "geoset": {
                   "summary": "Import geofences into a geofence set",
                   "value": {
@@ -73166,6 +73220,7 @@
                           "enum": [
                             "people",
                             "event",
+                            "device",
                             "object",
                             "relationship",
                             "geoset"
@@ -73317,7 +73372,7 @@
             "Bearer-Auth": []
           }
         ],
-        "description": "This endpoint returns information about an \"import\"—a file of people, events, objects, relationships, or geofences that you uploaded using the `v1/imports` endpoint. You can use this endpoint to check the status of imports, or find out how many rows you successfully imported from a file.",
+        "description": "This endpoint returns information about an \"import\"—a file of people, events, devices, objects, relationships, or geofences that you uploaded using the `v1/imports` endpoint. You can use this endpoint to check the status of imports, or find out how many rows you successfully imported from a file.",
         "tags": [
           "Imports"
         ],
@@ -73386,12 +73441,12 @@
                         "error_download_url": {
                           "type": "string",
                           "example": "https://api.customer.io/v1/exports/2/download",
-                          "description": "URL to download errors for the import via [the *Download an export* endpoint](/integrations/api/app/downloadexport/). Only present when there are errors."
+                          "description": "URL to download errors for the import via [the *Download an export* endpoint](/integrations/api/app/downloadexport/). Only present when there are errors. For a device import, it's also present when the import skipped rows."
                         },
                         "error_export_id": {
                           "type": "integer",
                           "example": 2,
-                          "description": "ID of the export containing errors for the import, which can retrieved via [the *Get an export* endpoint](/integrations/api/app/getexport/). Only present when there are errors."
+                          "description": "ID of the export containing errors for the import, which can retrieved via [the *Get an export* endpoint](/integrations/api/app/getexport/). Only present when there are errors. For a device import, it's also present when the import skipped rows."
                         },
                         "geoset_id": {
                           "type": [
@@ -73478,6 +73533,7 @@
                           "enum": [
                             "people",
                             "event",
+                            "device",
                             "object",
                             "relationship",
                             "geoset"
@@ -99344,6 +99400,11 @@
                               "attributes": {
                                 "type": "object",
                                 "description": "Attributes that you can reference to segment your audience—like a person's attributes, but specific to a device. These can be either the attributes defined below or custom key-value attributes.",
+                                "additionalProperties": {
+                                  "x-additionalPropertiesName": "Custom Device Attributes",
+                                  "description": "Custom properties that you want to associate with the device.",
+                                  "type": "string"
+                                },
                                 "properties": {
                                   "_last_status": {
                                     "type": "string",
@@ -99400,11 +99461,6 @@
                                     "type": "string",
                                     "description": "For a `web` device, the subscription's `p256dh` key, as the browser gives it in `subscription.toJSON()`. This is the base64url encoding of a 65-byte uncompressed P-256 public key."
                                   }
-                                },
-                                "additionalProperties": {
-                                  "x-additionalPropertiesName": "Custom Device Attributes",
-                                  "description": "Custom properties that you want to associate with the device.",
-                                  "type": "string"
                                 }
                               },
                               "last_used": {
@@ -100004,6 +100060,11 @@
                                     "attributes": {
                                       "type": "object",
                                       "description": "Attributes that you can reference to segment your audience—like a person's attributes, but specific to a device. These can be either the attributes defined below or custom key-value attributes.",
+                                      "additionalProperties": {
+                                        "x-additionalPropertiesName": "Custom Device Attributes",
+                                        "description": "Custom properties that you want to associate with the device.",
+                                        "type": "string"
+                                      },
                                       "properties": {
                                         "_last_status": {
                                           "type": "string",
@@ -100060,11 +100121,6 @@
                                           "type": "string",
                                           "description": "For a `web` device, the subscription's `p256dh` key, as the browser gives it in `subscription.toJSON()`. This is the base64url encoding of a 65-byte uncompressed P-256 public key."
                                         }
-                                      },
-                                      "additionalProperties": {
-                                        "x-additionalPropertiesName": "Custom Device Attributes",
-                                        "description": "Custom properties that you want to associate with the device.",
-                                        "type": "string"
                                       }
                                     },
                                     "last_used": {
@@ -109229,6 +109285,11 @@
           "attributes": {
             "type": "object",
             "description": "Attributes that you can reference to segment your audience—like a person's attributes, but specific to a device. These can be either the attributes defined below or custom key-value attributes.",
+            "additionalProperties": {
+              "x-additionalPropertiesName": "Custom Device Attributes",
+              "description": "Custom properties that you want to associate with the device.",
+              "type": "string"
+            },
             "properties": {
               "_last_status": {
                 "type": "string",
@@ -109285,17 +109346,73 @@
                 "type": "string",
                 "description": "For a `web` device, the subscription's `p256dh` key, as the browser gives it in `subscription.toJSON()`. This is the base64url encoding of a 65-byte uncompressed P-256 public key."
               }
-            },
-            "additionalProperties": {
-              "x-additionalPropertiesName": "Custom Device Attributes",
-              "description": "Custom properties that you want to associate with the device.",
-              "type": "string"
             }
           },
           "last_used": {
             "type": "integer",
             "format": "unix timestamp",
             "description": "The `timestamp` when you last identified this device. If you don't pass a timestamp when you add or update a device, we use the time of the request itself. Our SDKs identify a device when a person launches their app."
+          }
+        }
+      },
+      "device_attribute_properties": {
+        "x-scalar-ignore": true,
+        "type": "object",
+        "properties": {
+          "_last_status": {
+            "type": "string",
+            "readOnly": true,
+            "description": "The delivery status of the last message sent to the device—sent, bounced, or suppressed. An empty string indicates that that the device hasn't received a push yet.",
+            "enum": [
+              "",
+              "bounced",
+              "sent",
+              "suppressed"
+            ]
+          },
+          "app_identifier": {
+            "type": "string",
+            "description": "The app that the device belongs to—the **Bundle ID / App identifier** you entered with that app's push credentials. If you have more than one app, we use this attribute to send push notifications to the right app. A device without an app identifier receives push notifications you send to your [default app](/messaging/channels/push/getting-started/#the-default-app)."
+          },
+          "app_version": {
+            "type": "string",
+            "description": "The version of your app that a customer uses. You might target app versions to let people know when they need to update, or expose them to new features when they do."
+          },
+          "cio_sdk_version": {
+            "type": "string",
+            "description": "The version of the Customer.io SDK in the app."
+          },
+          "device_locale": {
+            "type": "string",
+            "description": "The device's [IETF language code](/journeys/channels/localization/getting-started/#supported-languages), such as `en-MX` or `es-ES`."
+          },
+          "device_model": {
+            "type": "string",
+            "description": "The model of the device a person uses."
+          },
+          "device_os": {
+            "type": "string",
+            "description": "The operating system, including the version, on the device."
+          },
+          "origin": {
+            "type": "string",
+            "description": "For a `web` device, the website the browser subscribed on, like `https://www.example.com`. A web push message with a **Website** reaches only browsers with that `origin`."
+          },
+          "push_enabled": {
+            "type": "string",
+            "description": "If `\"true\"`, the device is opted-in and can receive push notifications.",
+            "enum": [
+              "true",
+              "false"
+            ]
+          },
+          "webpush_auth": {
+            "type": "string",
+            "description": "For a `web` device, the subscription's `auth` secret, as the browser gives it in `subscription.toJSON()`. This is the base64url encoding of 16 bytes."
+          },
+          "webpush_p256dh": {
+            "type": "string",
+            "description": "For a `web` device, the subscription's `p256dh` key, as the browser gives it in `subscription.toJSON()`. This is the base64url encoding of a 65-byte uncompressed P-256 public key."
           }
         }
       },
@@ -109434,6 +109551,11 @@
           "attributes": {
             "type": "object",
             "description": "Attributes that you can reference to segment your audience—like a person's attributes, but specific to a device. These can be either the attributes defined below or custom key-value attributes.",
+            "additionalProperties": {
+              "x-additionalPropertiesName": "Custom Device Attributes",
+              "description": "Custom properties that you want to associate with the device.",
+              "type": "string"
+            },
             "properties": {
               "_last_status": {
                 "type": "string",
@@ -109490,11 +109612,6 @@
                 "type": "string",
                 "description": "For a `web` device, the subscription's `p256dh` key, as the browser gives it in `subscription.toJSON()`. This is the base64url encoding of a 65-byte uncompressed P-256 public key."
               }
-            },
-            "additionalProperties": {
-              "x-additionalPropertiesName": "Custom Device Attributes",
-              "description": "Custom properties that you want to associate with the device.",
-              "type": "string"
             }
           },
           "last_used": {
@@ -109507,6 +109624,82 @@
           "id",
           "platform"
         ]
+      },
+      "device_add_imported": {
+        "x-scalar-ignore": true,
+        "type": "object",
+        "properties": {
+          "attributes": {
+            "type": "object",
+            "properties": {
+              "_cio_imported": {
+                "type": "boolean",
+                "writeOnly": true,
+                "description": "Set to `true` to mark the device as imported, like a device from a [device import](/messaging/channels/push/import-devices/#import-devices-track-api). Use it when you add tokens from your own server or a warehouse sync, such as when you move from another push provider. Customer.io rejects a request that sets `_cio_imported` with a public API key or from one of our SDKs. A token that's already on the profile without the mark keeps its state, and Customer.io clears the mark when our mobile SDK registers the token. Customer.io doesn't store the value as a device attribute. If you leave out `last_used`, or send the request through Data Pipelines, the device counts as the person's oldest device."
+              },
+              "_last_status": {
+                "type": "string",
+                "readOnly": true,
+                "description": "The delivery status of the last message sent to the device—sent, bounced, or suppressed. An empty string indicates that that the device hasn't received a push yet.",
+                "enum": [
+                  "",
+                  "bounced",
+                  "sent",
+                  "suppressed"
+                ]
+              },
+              "app_identifier": {
+                "type": "string",
+                "description": "The app that the device belongs to—the **Bundle ID / App identifier** you entered with that app's push credentials. If you have more than one app, we use this attribute to send push notifications to the right app. A device without an app identifier receives push notifications you send to your [default app](/messaging/channels/push/getting-started/#the-default-app)."
+              },
+              "app_version": {
+                "type": "string",
+                "description": "The version of your app that a customer uses. You might target app versions to let people know when they need to update, or expose them to new features when they do."
+              },
+              "cio_sdk_version": {
+                "type": "string",
+                "description": "The version of the Customer.io SDK in the app."
+              },
+              "device_locale": {
+                "type": "string",
+                "description": "The device's [IETF language code](/journeys/channels/localization/getting-started/#supported-languages), such as `en-MX` or `es-ES`."
+              },
+              "device_model": {
+                "type": "string",
+                "description": "The model of the device a person uses."
+              },
+              "device_os": {
+                "type": "string",
+                "description": "The operating system, including the version, on the device."
+              },
+              "origin": {
+                "type": "string",
+                "description": "For a `web` device, the website the browser subscribed on, like `https://www.example.com`. A web push message with a **Website** reaches only browsers with that `origin`."
+              },
+              "push_enabled": {
+                "type": "string",
+                "description": "If `\"true\"`, the device is opted-in and can receive push notifications.",
+                "enum": [
+                  "true",
+                  "false"
+                ]
+              },
+              "webpush_auth": {
+                "type": "string",
+                "description": "For a `web` device, the subscription's `auth` secret, as the browser gives it in `subscription.toJSON()`. This is the base64url encoding of 16 bytes."
+              },
+              "webpush_p256dh": {
+                "type": "string",
+                "description": "For a `web` device, the subscription's `p256dh` key, as the browser gives it in `subscription.toJSON()`. This is the base64url encoding of a 65-byte uncompressed P-256 public key."
+              }
+            }
+          },
+          "last_used": {
+            "type": "integer",
+            "format": "unix timestamp",
+            "description": "The `timestamp` when you last identified this device. If you don't pass a timestamp when you add or update a device, we use the time of the request itself, unless you mark the device as imported with `_cio_imported`. Our SDKs identify a device when a person launches their app."
+          }
+        }
       },
       "device_object_cdp": {
         "x-scalar-ignore": true,
@@ -109737,6 +109930,49 @@
             }
           },
           {
+            "title": "device",
+            "type": "object",
+            "description": "Contains your import parameters for adding device tokens to people who already exist in your workspace. A device import doesn't support `data_to_process`.",
+            "required": [
+              "data_file_url",
+              "name",
+              "type",
+              "identifier"
+            ],
+            "properties": {
+              "data_file_url": {
+                "type": "string",
+                "description": "The URL of the CSV file you want to import. The file must have a `token` column, a `platform` column with the value `ios` or `android` in each row, and an `id` or `email` column that matches your `identifier`. You can add a `last_used` column with a Unix timestamp in seconds. Customer.io saves any other column as a device attribute. A column name can't start with an underscore (`_`) or be `apns_environment`."
+              },
+              "identifier": {
+                "x-scalar-ignore": true,
+                "type": "string",
+                "description": "The type of identifier you want to use to identify people in your sheet—`id` or `email`. At least one column in the CSV must contain an identifier.",
+                "enum": [
+                  "id",
+                  "email"
+                ]
+              },
+              "name": {
+                "x-scalar-ignore": true,
+                "type": "string",
+                "description": "A friendly name for your import. This helps you identify your import."
+              },
+              "type": {
+                "type": "string",
+                "description": "The type of import.",
+                "enum": [
+                  "device"
+                ]
+              },
+              "description": {
+                "x-scalar-ignore": true,
+                "type": "string",
+                "description": "A helpful description that can help you find and recognize your import operation."
+              }
+            }
+          },
+          {
             "title": "relationship",
             "type": "object",
             "description": "Contains your import parameters.",
@@ -109901,6 +110137,7 @@
         "enum": [
           "people",
           "event",
+          "device",
           "object",
           "relationship",
           "geoset"
@@ -110073,6 +110310,7 @@
             "enum": [
               "people",
               "event",
+              "device",
               "object",
               "relationship",
               "geoset"
@@ -110176,6 +110414,11 @@
                     "attributes": {
                       "type": "object",
                       "description": "Attributes that you can reference to segment your audience—like a person's attributes, but specific to a device. These can be either the attributes defined below or custom key-value attributes.",
+                      "additionalProperties": {
+                        "x-additionalPropertiesName": "Custom Device Attributes",
+                        "description": "Custom properties that you want to associate with the device.",
+                        "type": "string"
+                      },
                       "properties": {
                         "_last_status": {
                           "type": "string",
@@ -110232,11 +110475,6 @@
                           "type": "string",
                           "description": "For a `web` device, the subscription's `p256dh` key, as the browser gives it in `subscription.toJSON()`. This is the base64url encoding of a 65-byte uncompressed P-256 public key."
                         }
-                      },
-                      "additionalProperties": {
-                        "x-additionalPropertiesName": "Custom Device Attributes",
-                        "description": "Custom properties that you want to associate with the device.",
-                        "type": "string"
                       }
                     },
                     "last_used": {
@@ -110601,6 +110839,11 @@
               "attributes": {
                 "type": "object",
                 "description": "Attributes that you can reference to segment your audience—like a person's attributes, but specific to a device. These can be either the attributes defined below or custom key-value attributes.",
+                "additionalProperties": {
+                  "x-additionalPropertiesName": "Custom Device Attributes",
+                  "description": "Custom properties that you want to associate with the device.",
+                  "type": "string"
+                },
                 "properties": {
                   "_last_status": {
                     "type": "string",
@@ -110657,11 +110900,6 @@
                     "type": "string",
                     "description": "For a `web` device, the subscription's `p256dh` key, as the browser gives it in `subscription.toJSON()`. This is the base64url encoding of a 65-byte uncompressed P-256 public key."
                   }
-                },
-                "additionalProperties": {
-                  "x-additionalPropertiesName": "Custom Device Attributes",
-                  "description": "Custom properties that you want to associate with the device.",
-                  "type": "string"
                 }
               },
               "last_used": {
@@ -147303,6 +147541,11 @@
               "attributes": {
                 "type": "object",
                 "description": "Attributes that you can reference to segment your audience—like a person's attributes, but specific to a device. These can be either the attributes defined below or custom key-value attributes.",
+                "additionalProperties": {
+                  "x-additionalPropertiesName": "Custom Device Attributes",
+                  "description": "Custom properties that you want to associate with the device.",
+                  "type": "string"
+                },
                 "properties": {
                   "_last_status": {
                     "type": "string",
@@ -147359,11 +147602,6 @@
                     "type": "string",
                     "description": "For a `web` device, the subscription's `p256dh` key, as the browser gives it in `subscription.toJSON()`. This is the base64url encoding of a 65-byte uncompressed P-256 public key."
                   }
-                },
-                "additionalProperties": {
-                  "x-additionalPropertiesName": "Custom Device Attributes",
-                  "description": "Custom properties that you want to associate with the device.",
-                  "type": "string"
                 }
               },
               "last_used": {
@@ -159931,7 +160169,17 @@
                   "attributes": {
                     "type": "object",
                     "description": "Attributes that you can reference to segment your audience—like a person's attributes, but specific to a device. These can be either the attributes defined below or custom key-value attributes.",
+                    "additionalProperties": {
+                      "x-additionalPropertiesName": "Custom Device Attributes",
+                      "description": "Custom properties that you want to associate with the device.",
+                      "type": "string"
+                    },
                     "properties": {
+                      "_cio_imported": {
+                        "type": "boolean",
+                        "writeOnly": true,
+                        "description": "Set to `true` to mark the device as imported, like a device from a [device import](/messaging/channels/push/import-devices/#import-devices-track-api). Use it when you add tokens from your own server or a warehouse sync, such as when you move from another push provider. Customer.io rejects a request that sets `_cio_imported` with a public API key or from one of our SDKs. A token that's already on the profile without the mark keeps its state, and Customer.io clears the mark when our mobile SDK registers the token. Customer.io doesn't store the value as a device attribute. If you leave out `last_used`, or send the request through Data Pipelines, the device counts as the person's oldest device."
+                      },
                       "_last_status": {
                         "type": "string",
                         "readOnly": true,
@@ -159987,17 +160235,12 @@
                         "type": "string",
                         "description": "For a `web` device, the subscription's `p256dh` key, as the browser gives it in `subscription.toJSON()`. This is the base64url encoding of a 65-byte uncompressed P-256 public key."
                       }
-                    },
-                    "additionalProperties": {
-                      "x-additionalPropertiesName": "Custom Device Attributes",
-                      "description": "Custom properties that you want to associate with the device.",
-                      "type": "string"
                     }
                   },
                   "last_used": {
                     "type": "integer",
                     "format": "unix timestamp",
-                    "description": "The `timestamp` when you last identified this device. If you don't pass a timestamp when you add or update a device, we use the time of the request itself. Our SDKs identify a device when a person launches their app."
+                    "description": "The `timestamp` when you last identified this device. If you don't pass a timestamp when you add or update a device, we use the time of the request itself, unless you mark the device as imported with `_cio_imported`. Our SDKs identify a device when a person launches their app."
                   }
                 },
                 "required": [
@@ -162718,7 +162961,17 @@
               "attributes": {
                 "type": "object",
                 "description": "Attributes that you can reference to segment your audience—like a person's attributes, but specific to a device. These can be either the attributes defined below or custom key-value attributes.",
+                "additionalProperties": {
+                  "x-additionalPropertiesName": "Custom Device Attributes",
+                  "description": "Custom properties that you want to associate with the device.",
+                  "type": "string"
+                },
                 "properties": {
+                  "_cio_imported": {
+                    "type": "boolean",
+                    "writeOnly": true,
+                    "description": "Set to `true` to mark the device as imported, like a device from a [device import](/messaging/channels/push/import-devices/#import-devices-track-api). Use it when you add tokens from your own server or a warehouse sync, such as when you move from another push provider. Customer.io rejects a request that sets `_cio_imported` with a public API key or from one of our SDKs. A token that's already on the profile without the mark keeps its state, and Customer.io clears the mark when our mobile SDK registers the token. Customer.io doesn't store the value as a device attribute. If you leave out `last_used`, or send the request through Data Pipelines, the device counts as the person's oldest device."
+                  },
                   "_last_status": {
                     "type": "string",
                     "readOnly": true,
@@ -162774,17 +163027,12 @@
                     "type": "string",
                     "description": "For a `web` device, the subscription's `p256dh` key, as the browser gives it in `subscription.toJSON()`. This is the base64url encoding of a 65-byte uncompressed P-256 public key."
                   }
-                },
-                "additionalProperties": {
-                  "x-additionalPropertiesName": "Custom Device Attributes",
-                  "description": "Custom properties that you want to associate with the device.",
-                  "type": "string"
                 }
               },
               "last_used": {
                 "type": "integer",
                 "format": "unix timestamp",
-                "description": "The `timestamp` when you last identified this device. If you don't pass a timestamp when you add or update a device, we use the time of the request itself. Our SDKs identify a device when a person launches their app."
+                "description": "The `timestamp` when you last identified this device. If you don't pass a timestamp when you add or update a device, we use the time of the request itself, unless you mark the device as imported with `_cio_imported`. Our SDKs identify a device when a person launches their app."
               }
             },
             "required": [

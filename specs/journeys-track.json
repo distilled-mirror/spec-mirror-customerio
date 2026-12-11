@@ -572,10 +572,18 @@
                   "device"
                 ],
                 "description": "Define the device you want to add to the customer profile.",
+                "example": {
+                  "device": {
+                    "id": "6f1c9e0b2a4d4c8e9f0a1b2c3d4e5f60718293a4b5c6d7e8f9a0b1c2d3e4f5a6",
+                    "platform": "ios",
+                    "attributes": {
+                      "app_version": "2.4.1"
+                    },
+                    "last_used": 1713484800
+                  }
+                },
                 "properties": {
                   "device": {
-                    "x-scalar-ignore": true,
-                    "description": "Device properties collected by [Customer.io SDKs](/integrations/sdk/) unless `autoTrackDeviceAttributes` is disabled. You can use these properties in segments and Liquid.",
                     "properties": {
                       "id": {
                         "description": "The unique device identifier. This is an APNs token, an FCM registration token, a [Firebase Installation ID (FID)](/messaging/channels/push/developer-guide/#device-ids), or, for a `web` device, the browser's push subscription endpoint, an absolute `https://` URL.",
@@ -594,7 +602,17 @@
                       "attributes": {
                         "type": "object",
                         "description": "Attributes that you can reference to segment your audience—like a person's attributes, but specific to a device. These can be either the attributes defined below or custom key-value attributes.",
+                        "additionalProperties": {
+                          "x-additionalPropertiesName": "Custom Device Attributes",
+                          "description": "Custom properties that you want to associate with the device.",
+                          "type": "string"
+                        },
                         "properties": {
+                          "_cio_imported": {
+                            "type": "boolean",
+                            "writeOnly": true,
+                            "description": "Set to `true` to mark the device as imported, like a device from a [device import](/messaging/channels/push/import-devices/#import-devices-track-api). Use it when you add tokens from your own server or a warehouse sync, such as when you move from another push provider. Customer.io rejects a request that sets `_cio_imported` with a public API key or from one of our SDKs. A token that's already on the profile without the mark keeps its state, and Customer.io clears the mark when our mobile SDK registers the token. Customer.io doesn't store the value as a device attribute. If you leave out `last_used`, or send the request through Data Pipelines, the device counts as the person's oldest device."
+                          },
                           "_last_status": {
                             "type": "string",
                             "readOnly": true,
@@ -650,23 +668,19 @@
                             "type": "string",
                             "description": "For a `web` device, the subscription's `p256dh` key, as the browser gives it in `subscription.toJSON()`. This is the base64url encoding of a 65-byte uncompressed P-256 public key."
                           }
-                        },
-                        "additionalProperties": {
-                          "x-additionalPropertiesName": "Custom Device Attributes",
-                          "description": "Custom properties that you want to associate with the device.",
-                          "type": "string"
                         }
                       },
                       "last_used": {
                         "type": "integer",
                         "format": "unix timestamp",
-                        "description": "The `timestamp` when you last identified this device. If you don't pass a timestamp when you add or update a device, we use the time of the request itself. Our SDKs identify a device when a person launches their app."
+                        "description": "The `timestamp` when you last identified this device. If you don't pass a timestamp when you add or update a device, we use the time of the request itself, unless you mark the device as imported with `_cio_imported`. Our SDKs identify a device when a person launches their app."
                       }
                     },
                     "required": [
                       "id",
                       "platform"
-                    ]
+                    ],
+                    "description": "Device properties collected by [Customer.io SDKs](/integrations/sdk/) unless `autoTrackDeviceAttributes` is disabled. You can use these properties in segments and Liquid."
                   }
                 }
               }
@@ -710,7 +724,7 @@
           {
             "lang": "json",
             "label": "JSON",
-            "source": "{\n  \"device\": {\n    \"id\": \"\",\n    \"platform\": \"ios\",\n    \"attributes\": {\n      \"app_identifier\": \"\",\n      \"app_version\": \"\",\n      \"cio_sdk_version\": \"\",\n      \"device_locale\": \"\",\n      \"device_model\": \"\",\n      \"device_os\": \"\",\n      \"origin\": \"\",\n      \"push_enabled\": \"true\",\n      \"webpush_auth\": \"\",\n      \"webpush_p256dh\": \"\",\n      \"Custom Device Attributes\": \"\"\n    },\n    \"last_used\": 1\n  }\n}"
+            "source": "{\n  \"device\": {\n    \"id\": \"6f1c9e0b2a4d4c8e9f0a1b2c3d4e5f60718293a4b5c6d7e8f9a0b1c2d3e4f5a6\",\n    \"platform\": \"ios\",\n    \"attributes\": {\n      \"app_version\": \"2.4.1\"\n    },\n    \"last_used\": 1713484800\n  }\n}"
           },
           {
             "label": "Node.js (SDK)",
@@ -1658,7 +1672,7 @@
             }
           }
         ],
-        "description": "Submit a form response. If Customer.io does not recognize the `form_id` we create a new form connection (found on the *Connections* tab of the *Integrations* page). Form submissions with the same ID are treated as submissions from the same form.\n\nThe `data` object _must_ contain at least one of `id` or `email` (depending on the identifiers supported in your workspace)—or a field that is mapped to one of these identifiers—to identify the form respondent. If the person who submitted the form does not already exist, we create them (like an [identify](/integrations/api/track/identify/) request).\n\nAdditional keys in the `data` object represent form fields and values from the form that a person submitted. By default, we map form fields in your request directly to attributes, e.g. if you have a form field called `first_name`, we map that field to the `first_name` attribute.\n\n**NOTES**: \n  * You cannot disable fields that you send to this API. If you send a field (as `data`) to this API, we'll include it in the form submission.\n  * If an identifier in your form is called something like `email_address` rather than `email` in your initial request, you'll receive a `400`, but we'll still add your form on the *Connections* tab of the *Integrations* page. You can then re-map your `email_address` field to `email`, and your form will begin working normally.\n  * Customer.io reserves `form_id`, `form_name`, `form_type`, `form_url`, and `form_url_param` keys. If your request includes these keys, Customer.io ignores them.\n",
+        "description": "Submit a form response. If Customer.io does not recognize the `form_id` we create a new form connection (found on the *Connections* tab of the *Integrations* page). Form submissions with the same ID are treated as submissions from the same form.\n\nThe `data` object _must_ contain at least one of `id` or `email` (depending on the identifiers supported in your workspace)—or a field that is mapped to one of these identifiers—to identify the form respondent. If the person who submitted the form does not already exist, we create them (like an [identify](/integrations/api/track/identify/) request).\n\nAdditional keys in the `data` object represent form fields and values from the form that a person submitted. By default, we map form fields in your request directly to attributes, e.g. if you have a form field called `first_name`, we map that field to the `first_name` attribute.\n\n**NOTES**: \n  * You cannot disable fields that you send to this API. If you send a field (as `data`) to this API, we'll include it in the form submission.\n  * Customer.io updates every mapped attribute on every submission. If your request leaves out a mapped field, or sends it as an empty string, Customer.io removes that attribute from the person's profile.\n  * If an identifier in your form is called something like `email_address` rather than `email` in your initial request, you'll receive a `400`, but we'll still add your form on the *Connections* tab of the *Integrations* page. You can then re-map your `email_address` field to `email`, and your form will begin working normally.\n  * Customer.io reserves `form_id`, `form_name`, `form_type`, `form_url`, and `form_url_param` keys. If your request includes these keys, Customer.io ignores them.\n",
         "servers": [
           {
             "url": "https://track.customer.io",
@@ -3725,7 +3739,17 @@
                               "attributes": {
                                 "type": "object",
                                 "description": "Attributes that you can reference to segment your audience—like a person's attributes, but specific to a device. These can be either the attributes defined below or custom key-value attributes.",
+                                "additionalProperties": {
+                                  "x-additionalPropertiesName": "Custom Device Attributes",
+                                  "description": "Custom properties that you want to associate with the device.",
+                                  "type": "string"
+                                },
                                 "properties": {
+                                  "_cio_imported": {
+                                    "type": "boolean",
+                                    "writeOnly": true,
+                                    "description": "Set to `true` to mark the device as imported, like a device from a [device import](/messaging/channels/push/import-devices/#import-devices-track-api). Use it when you add tokens from your own server or a warehouse sync, such as when you move from another push provider. Customer.io rejects a request that sets `_cio_imported` with a public API key or from one of our SDKs. A token that's already on the profile without the mark keeps its state, and Customer.io clears the mark when our mobile SDK registers the token. Customer.io doesn't store the value as a device attribute. If you leave out `last_used`, or send the request through Data Pipelines, the device counts as the person's oldest device."
+                                  },
                                   "_last_status": {
                                     "type": "string",
                                     "readOnly": true,
@@ -3781,17 +3805,12 @@
                                     "type": "string",
                                     "description": "For a `web` device, the subscription's `p256dh` key, as the browser gives it in `subscription.toJSON()`. This is the base64url encoding of a 65-byte uncompressed P-256 public key."
                                   }
-                                },
-                                "additionalProperties": {
-                                  "x-additionalPropertiesName": "Custom Device Attributes",
-                                  "description": "Custom properties that you want to associate with the device.",
-                                  "type": "string"
                                 }
                               },
                               "last_used": {
                                 "type": "integer",
                                 "format": "unix timestamp",
-                                "description": "The `timestamp` when you last identified this device. If you don't pass a timestamp when you add or update a device, we use the time of the request itself. Our SDKs identify a device when a person launches their app."
+                                "description": "The `timestamp` when you last identified this device. If you don't pass a timestamp when you add or update a device, we use the time of the request itself, unless you mark the device as imported with `_cio_imported`. Our SDKs identify a device when a person launches their app."
                               }
                             },
                             "required": [
@@ -6283,7 +6302,17 @@
                                     "attributes": {
                                       "type": "object",
                                       "description": "Attributes that you can reference to segment your audience—like a person's attributes, but specific to a device. These can be either the attributes defined below or custom key-value attributes.",
+                                      "additionalProperties": {
+                                        "x-additionalPropertiesName": "Custom Device Attributes",
+                                        "description": "Custom properties that you want to associate with the device.",
+                                        "type": "string"
+                                      },
                                       "properties": {
+                                        "_cio_imported": {
+                                          "type": "boolean",
+                                          "writeOnly": true,
+                                          "description": "Set to `true` to mark the device as imported, like a device from a [device import](/messaging/channels/push/import-devices/#import-devices-track-api). Use it when you add tokens from your own server or a warehouse sync, such as when you move from another push provider. Customer.io rejects a request that sets `_cio_imported` with a public API key or from one of our SDKs. A token that's already on the profile without the mark keeps its state, and Customer.io clears the mark when our mobile SDK registers the token. Customer.io doesn't store the value as a device attribute. If you leave out `last_used`, or send the request through Data Pipelines, the device counts as the person's oldest device."
+                                        },
                                         "_last_status": {
                                           "type": "string",
                                           "readOnly": true,
@@ -6339,17 +6368,12 @@
                                           "type": "string",
                                           "description": "For a `web` device, the subscription's `p256dh` key, as the browser gives it in `subscription.toJSON()`. This is the base64url encoding of a 65-byte uncompressed P-256 public key."
                                         }
-                                      },
-                                      "additionalProperties": {
-                                        "x-additionalPropertiesName": "Custom Device Attributes",
-                                        "description": "Custom properties that you want to associate with the device.",
-                                        "type": "string"
                                       }
                                     },
                                     "last_used": {
                                       "type": "integer",
                                       "format": "unix timestamp",
-                                      "description": "The `timestamp` when you last identified this device. If you don't pass a timestamp when you add or update a device, we use the time of the request itself. Our SDKs identify a device when a person launches their app."
+                                      "description": "The `timestamp` when you last identified this device. If you don't pass a timestamp when you add or update a device, we use the time of the request itself, unless you mark the device as imported with `_cio_imported`. Our SDKs identify a device when a person launches their app."
                                     }
                                   },
                                   "required": [
@@ -14601,6 +14625,11 @@
           "attributes": {
             "type": "object",
             "description": "Attributes that you can reference to segment your audience—like a person's attributes, but specific to a device. These can be either the attributes defined below or custom key-value attributes.",
+            "additionalProperties": {
+              "x-additionalPropertiesName": "Custom Device Attributes",
+              "description": "Custom properties that you want to associate with the device.",
+              "type": "string"
+            },
             "properties": {
               "_last_status": {
                 "type": "string",
@@ -14657,17 +14686,73 @@
                 "type": "string",
                 "description": "For a `web` device, the subscription's `p256dh` key, as the browser gives it in `subscription.toJSON()`. This is the base64url encoding of a 65-byte uncompressed P-256 public key."
               }
-            },
-            "additionalProperties": {
-              "x-additionalPropertiesName": "Custom Device Attributes",
-              "description": "Custom properties that you want to associate with the device.",
-              "type": "string"
             }
           },
           "last_used": {
             "type": "integer",
             "format": "unix timestamp",
             "description": "The `timestamp` when you last identified this device. If you don't pass a timestamp when you add or update a device, we use the time of the request itself. Our SDKs identify a device when a person launches their app."
+          }
+        }
+      },
+      "device_attribute_properties": {
+        "x-scalar-ignore": true,
+        "type": "object",
+        "properties": {
+          "_last_status": {
+            "type": "string",
+            "readOnly": true,
+            "description": "The delivery status of the last message sent to the device—sent, bounced, or suppressed. An empty string indicates that that the device hasn't received a push yet.",
+            "enum": [
+              "",
+              "bounced",
+              "sent",
+              "suppressed"
+            ]
+          },
+          "app_identifier": {
+            "type": "string",
+            "description": "The app that the device belongs to—the **Bundle ID / App identifier** you entered with that app's push credentials. If you have more than one app, we use this attribute to send push notifications to the right app. A device without an app identifier receives push notifications you send to your [default app](/messaging/channels/push/getting-started/#the-default-app)."
+          },
+          "app_version": {
+            "type": "string",
+            "description": "The version of your app that a customer uses. You might target app versions to let people know when they need to update, or expose them to new features when they do."
+          },
+          "cio_sdk_version": {
+            "type": "string",
+            "description": "The version of the Customer.io SDK in the app."
+          },
+          "device_locale": {
+            "type": "string",
+            "description": "The device's [IETF language code](/journeys/channels/localization/getting-started/#supported-languages), such as `en-MX` or `es-ES`."
+          },
+          "device_model": {
+            "type": "string",
+            "description": "The model of the device a person uses."
+          },
+          "device_os": {
+            "type": "string",
+            "description": "The operating system, including the version, on the device."
+          },
+          "origin": {
+            "type": "string",
+            "description": "For a `web` device, the website the browser subscribed on, like `https://www.example.com`. A web push message with a **Website** reaches only browsers with that `origin`."
+          },
+          "push_enabled": {
+            "type": "string",
+            "description": "If `\"true\"`, the device is opted-in and can receive push notifications.",
+            "enum": [
+              "true",
+              "false"
+            ]
+          },
+          "webpush_auth": {
+            "type": "string",
+            "description": "For a `web` device, the subscription's `auth` secret, as the browser gives it in `subscription.toJSON()`. This is the base64url encoding of 16 bytes."
+          },
+          "webpush_p256dh": {
+            "type": "string",
+            "description": "For a `web` device, the subscription's `p256dh` key, as the browser gives it in `subscription.toJSON()`. This is the base64url encoding of a 65-byte uncompressed P-256 public key."
           }
         }
       },
@@ -14806,6 +14891,11 @@
           "attributes": {
             "type": "object",
             "description": "Attributes that you can reference to segment your audience—like a person's attributes, but specific to a device. These can be either the attributes defined below or custom key-value attributes.",
+            "additionalProperties": {
+              "x-additionalPropertiesName": "Custom Device Attributes",
+              "description": "Custom properties that you want to associate with the device.",
+              "type": "string"
+            },
             "properties": {
               "_last_status": {
                 "type": "string",
@@ -14862,11 +14952,6 @@
                 "type": "string",
                 "description": "For a `web` device, the subscription's `p256dh` key, as the browser gives it in `subscription.toJSON()`. This is the base64url encoding of a 65-byte uncompressed P-256 public key."
               }
-            },
-            "additionalProperties": {
-              "x-additionalPropertiesName": "Custom Device Attributes",
-              "description": "Custom properties that you want to associate with the device.",
-              "type": "string"
             }
           },
           "last_used": {
@@ -14879,6 +14964,82 @@
           "id",
           "platform"
         ]
+      },
+      "device_add_imported": {
+        "x-scalar-ignore": true,
+        "type": "object",
+        "properties": {
+          "attributes": {
+            "type": "object",
+            "properties": {
+              "_cio_imported": {
+                "type": "boolean",
+                "writeOnly": true,
+                "description": "Set to `true` to mark the device as imported, like a device from a [device import](/messaging/channels/push/import-devices/#import-devices-track-api). Use it when you add tokens from your own server or a warehouse sync, such as when you move from another push provider. Customer.io rejects a request that sets `_cio_imported` with a public API key or from one of our SDKs. A token that's already on the profile without the mark keeps its state, and Customer.io clears the mark when our mobile SDK registers the token. Customer.io doesn't store the value as a device attribute. If you leave out `last_used`, or send the request through Data Pipelines, the device counts as the person's oldest device."
+              },
+              "_last_status": {
+                "type": "string",
+                "readOnly": true,
+                "description": "The delivery status of the last message sent to the device—sent, bounced, or suppressed. An empty string indicates that that the device hasn't received a push yet.",
+                "enum": [
+                  "",
+                  "bounced",
+                  "sent",
+                  "suppressed"
+                ]
+              },
+              "app_identifier": {
+                "type": "string",
+                "description": "The app that the device belongs to—the **Bundle ID / App identifier** you entered with that app's push credentials. If you have more than one app, we use this attribute to send push notifications to the right app. A device without an app identifier receives push notifications you send to your [default app](/messaging/channels/push/getting-started/#the-default-app)."
+              },
+              "app_version": {
+                "type": "string",
+                "description": "The version of your app that a customer uses. You might target app versions to let people know when they need to update, or expose them to new features when they do."
+              },
+              "cio_sdk_version": {
+                "type": "string",
+                "description": "The version of the Customer.io SDK in the app."
+              },
+              "device_locale": {
+                "type": "string",
+                "description": "The device's [IETF language code](/journeys/channels/localization/getting-started/#supported-languages), such as `en-MX` or `es-ES`."
+              },
+              "device_model": {
+                "type": "string",
+                "description": "The model of the device a person uses."
+              },
+              "device_os": {
+                "type": "string",
+                "description": "The operating system, including the version, on the device."
+              },
+              "origin": {
+                "type": "string",
+                "description": "For a `web` device, the website the browser subscribed on, like `https://www.example.com`. A web push message with a **Website** reaches only browsers with that `origin`."
+              },
+              "push_enabled": {
+                "type": "string",
+                "description": "If `\"true\"`, the device is opted-in and can receive push notifications.",
+                "enum": [
+                  "true",
+                  "false"
+                ]
+              },
+              "webpush_auth": {
+                "type": "string",
+                "description": "For a `web` device, the subscription's `auth` secret, as the browser gives it in `subscription.toJSON()`. This is the base64url encoding of 16 bytes."
+              },
+              "webpush_p256dh": {
+                "type": "string",
+                "description": "For a `web` device, the subscription's `p256dh` key, as the browser gives it in `subscription.toJSON()`. This is the base64url encoding of a 65-byte uncompressed P-256 public key."
+              }
+            }
+          },
+          "last_used": {
+            "type": "integer",
+            "format": "unix timestamp",
+            "description": "The `timestamp` when you last identified this device. If you don't pass a timestamp when you add or update a device, we use the time of the request itself, unless you mark the device as imported with `_cio_imported`. Our SDKs identify a device when a person launches their app."
+          }
+        }
       },
       "device_object_cdp": {
         "x-scalar-ignore": true,
@@ -15109,6 +15270,49 @@
             }
           },
           {
+            "title": "device",
+            "type": "object",
+            "description": "Contains your import parameters for adding device tokens to people who already exist in your workspace. A device import doesn't support `data_to_process`.",
+            "required": [
+              "data_file_url",
+              "name",
+              "type",
+              "identifier"
+            ],
+            "properties": {
+              "data_file_url": {
+                "type": "string",
+                "description": "The URL of the CSV file you want to import. The file must have a `token` column, a `platform` column with the value `ios` or `android` in each row, and an `id` or `email` column that matches your `identifier`. You can add a `last_used` column with a Unix timestamp in seconds. Customer.io saves any other column as a device attribute. A column name can't start with an underscore (`_`) or be `apns_environment`."
+              },
+              "identifier": {
+                "x-scalar-ignore": true,
+                "type": "string",
+                "description": "The type of identifier you want to use to identify people in your sheet—`id` or `email`. At least one column in the CSV must contain an identifier.",
+                "enum": [
+                  "id",
+                  "email"
+                ]
+              },
+              "name": {
+                "x-scalar-ignore": true,
+                "type": "string",
+                "description": "A friendly name for your import. This helps you identify your import."
+              },
+              "type": {
+                "type": "string",
+                "description": "The type of import.",
+                "enum": [
+                  "device"
+                ]
+              },
+              "description": {
+                "x-scalar-ignore": true,
+                "type": "string",
+                "description": "A helpful description that can help you find and recognize your import operation."
+              }
+            }
+          },
+          {
             "title": "relationship",
             "type": "object",
             "description": "Contains your import parameters.",
@@ -15273,6 +15477,7 @@
         "enum": [
           "people",
           "event",
+          "device",
           "object",
           "relationship",
           "geoset"
@@ -15445,6 +15650,7 @@
             "enum": [
               "people",
               "event",
+              "device",
               "object",
               "relationship",
               "geoset"
@@ -15548,6 +15754,11 @@
                     "attributes": {
                       "type": "object",
                       "description": "Attributes that you can reference to segment your audience—like a person's attributes, but specific to a device. These can be either the attributes defined below or custom key-value attributes.",
+                      "additionalProperties": {
+                        "x-additionalPropertiesName": "Custom Device Attributes",
+                        "description": "Custom properties that you want to associate with the device.",
+                        "type": "string"
+                      },
                       "properties": {
                         "_last_status": {
                           "type": "string",
@@ -15604,11 +15815,6 @@
                           "type": "string",
                           "description": "For a `web` device, the subscription's `p256dh` key, as the browser gives it in `subscription.toJSON()`. This is the base64url encoding of a 65-byte uncompressed P-256 public key."
                         }
-                      },
-                      "additionalProperties": {
-                        "x-additionalPropertiesName": "Custom Device Attributes",
-                        "description": "Custom properties that you want to associate with the device.",
-                        "type": "string"
                       }
                     },
                     "last_used": {
@@ -15973,6 +16179,11 @@
               "attributes": {
                 "type": "object",
                 "description": "Attributes that you can reference to segment your audience—like a person's attributes, but specific to a device. These can be either the attributes defined below or custom key-value attributes.",
+                "additionalProperties": {
+                  "x-additionalPropertiesName": "Custom Device Attributes",
+                  "description": "Custom properties that you want to associate with the device.",
+                  "type": "string"
+                },
                 "properties": {
                   "_last_status": {
                     "type": "string",
@@ -16029,11 +16240,6 @@
                     "type": "string",
                     "description": "For a `web` device, the subscription's `p256dh` key, as the browser gives it in `subscription.toJSON()`. This is the base64url encoding of a 65-byte uncompressed P-256 public key."
                   }
-                },
-                "additionalProperties": {
-                  "x-additionalPropertiesName": "Custom Device Attributes",
-                  "description": "Custom properties that you want to associate with the device.",
-                  "type": "string"
                 }
               },
               "last_used": {
@@ -52675,6 +52881,11 @@
               "attributes": {
                 "type": "object",
                 "description": "Attributes that you can reference to segment your audience—like a person's attributes, but specific to a device. These can be either the attributes defined below or custom key-value attributes.",
+                "additionalProperties": {
+                  "x-additionalPropertiesName": "Custom Device Attributes",
+                  "description": "Custom properties that you want to associate with the device.",
+                  "type": "string"
+                },
                 "properties": {
                   "_last_status": {
                     "type": "string",
@@ -52731,11 +52942,6 @@
                     "type": "string",
                     "description": "For a `web` device, the subscription's `p256dh` key, as the browser gives it in `subscription.toJSON()`. This is the base64url encoding of a 65-byte uncompressed P-256 public key."
                   }
-                },
-                "additionalProperties": {
-                  "x-additionalPropertiesName": "Custom Device Attributes",
-                  "description": "Custom properties that you want to associate with the device.",
-                  "type": "string"
                 }
               },
               "last_used": {
@@ -65303,7 +65509,17 @@
                   "attributes": {
                     "type": "object",
                     "description": "Attributes that you can reference to segment your audience—like a person's attributes, but specific to a device. These can be either the attributes defined below or custom key-value attributes.",
+                    "additionalProperties": {
+                      "x-additionalPropertiesName": "Custom Device Attributes",
+                      "description": "Custom properties that you want to associate with the device.",
+                      "type": "string"
+                    },
                     "properties": {
+                      "_cio_imported": {
+                        "type": "boolean",
+                        "writeOnly": true,
+                        "description": "Set to `true` to mark the device as imported, like a device from a [device import](/messaging/channels/push/import-devices/#import-devices-track-api). Use it when you add tokens from your own server or a warehouse sync, such as when you move from another push provider. Customer.io rejects a request that sets `_cio_imported` with a public API key or from one of our SDKs. A token that's already on the profile without the mark keeps its state, and Customer.io clears the mark when our mobile SDK registers the token. Customer.io doesn't store the value as a device attribute. If you leave out `last_used`, or send the request through Data Pipelines, the device counts as the person's oldest device."
+                      },
                       "_last_status": {
                         "type": "string",
                         "readOnly": true,
@@ -65359,17 +65575,12 @@
                         "type": "string",
                         "description": "For a `web` device, the subscription's `p256dh` key, as the browser gives it in `subscription.toJSON()`. This is the base64url encoding of a 65-byte uncompressed P-256 public key."
                       }
-                    },
-                    "additionalProperties": {
-                      "x-additionalPropertiesName": "Custom Device Attributes",
-                      "description": "Custom properties that you want to associate with the device.",
-                      "type": "string"
                     }
                   },
                   "last_used": {
                     "type": "integer",
                     "format": "unix timestamp",
-                    "description": "The `timestamp` when you last identified this device. If you don't pass a timestamp when you add or update a device, we use the time of the request itself. Our SDKs identify a device when a person launches their app."
+                    "description": "The `timestamp` when you last identified this device. If you don't pass a timestamp when you add or update a device, we use the time of the request itself, unless you mark the device as imported with `_cio_imported`. Our SDKs identify a device when a person launches their app."
                   }
                 },
                 "required": [
@@ -68090,7 +68301,17 @@
               "attributes": {
                 "type": "object",
                 "description": "Attributes that you can reference to segment your audience—like a person's attributes, but specific to a device. These can be either the attributes defined below or custom key-value attributes.",
+                "additionalProperties": {
+                  "x-additionalPropertiesName": "Custom Device Attributes",
+                  "description": "Custom properties that you want to associate with the device.",
+                  "type": "string"
+                },
                 "properties": {
+                  "_cio_imported": {
+                    "type": "boolean",
+                    "writeOnly": true,
+                    "description": "Set to `true` to mark the device as imported, like a device from a [device import](/messaging/channels/push/import-devices/#import-devices-track-api). Use it when you add tokens from your own server or a warehouse sync, such as when you move from another push provider. Customer.io rejects a request that sets `_cio_imported` with a public API key or from one of our SDKs. A token that's already on the profile without the mark keeps its state, and Customer.io clears the mark when our mobile SDK registers the token. Customer.io doesn't store the value as a device attribute. If you leave out `last_used`, or send the request through Data Pipelines, the device counts as the person's oldest device."
+                  },
                   "_last_status": {
                     "type": "string",
                     "readOnly": true,
@@ -68146,17 +68367,12 @@
                     "type": "string",
                     "description": "For a `web` device, the subscription's `p256dh` key, as the browser gives it in `subscription.toJSON()`. This is the base64url encoding of a 65-byte uncompressed P-256 public key."
                   }
-                },
-                "additionalProperties": {
-                  "x-additionalPropertiesName": "Custom Device Attributes",
-                  "description": "Custom properties that you want to associate with the device.",
-                  "type": "string"
                 }
               },
               "last_used": {
                 "type": "integer",
                 "format": "unix timestamp",
-                "description": "The `timestamp` when you last identified this device. If you don't pass a timestamp when you add or update a device, we use the time of the request itself. Our SDKs identify a device when a person launches their app."
+                "description": "The `timestamp` when you last identified this device. If you don't pass a timestamp when you add or update a device, we use the time of the request itself, unless you mark the device as imported with `_cio_imported`. Our SDKs identify a device when a person launches their app."
               }
             },
             "required": [
