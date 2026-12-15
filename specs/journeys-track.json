@@ -17196,7 +17196,7 @@
         "example": {
           "errors": [
             {
-              "detail": "subscription_topic_id is required"
+              "detail": "subscription topic is not found"
             }
           ]
         }
@@ -17332,7 +17332,7 @@
               "recipient_file_url": {
                 "type": "string",
                 "format": "uri",
-                "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a one-time send](/integrations/api/app/getnewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/sendnewsletter/) or [schedule](/integrations/api/app/schedulenewsletter/).\n"
+                "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a send](/integrations/api/app/getnewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/sendnewsletter/) or [schedule](/integrations/api/app/schedulenewsletter/).\n"
               },
               "recipients": {
                 "type": "object",
@@ -17405,7 +17405,7 @@
               },
               "subscription_topic_id": {
                 "type": "integer",
-                "description": "The one-time send audience's subscription topic ID. Required when [subscription center](/journeys/channels/subscriptions/center/#enable-sub-center) is enabled; otherwise sends to globally subscribed profiles."
+                "description": "The one-time send audience's subscription topic ID. If you leave it out, the one-time send goes to all subscribed people, which respects global unsubscribes and, when your [subscription center](/messaging/channels/subscriptions/center/#enable-sub-center) is enabled, channel preferences."
               },
               "tag_ids": {
                 "type": "array",
@@ -17413,6 +17413,15 @@
                 "items": {
                   "type": "integer"
                 }
+              },
+              "trigger_mode": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "api"
+                ],
+                "default": "none",
+                "description": "Set to `api` to create a repeatable send that you trigger through the API. Customer.io does not activate it when you create it."
               }
             },
             "required": [
@@ -17486,7 +17495,7 @@
               "recipient_file_url": {
                 "type": "string",
                 "format": "uri",
-                "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a one-time send](/integrations/api/app/getnewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/sendnewsletter/) or [schedule](/integrations/api/app/schedulenewsletter/).\n"
+                "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a send](/integrations/api/app/getnewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/sendnewsletter/) or [schedule](/integrations/api/app/schedulenewsletter/).\n"
               },
               "recipients": {
                 "type": "object",
@@ -17559,7 +17568,7 @@
               },
               "subscription_topic_id": {
                 "type": "integer",
-                "description": "The one-time send audience's subscription topic ID. Required when [subscription center](/journeys/channels/subscriptions/center/#enable-sub-center) is enabled; otherwise sends to globally subscribed profiles."
+                "description": "The one-time send audience's subscription topic ID. If you leave it out, the one-time send goes to all subscribed people, which respects global unsubscribes and, when your [subscription center](/messaging/channels/subscriptions/center/#enable-sub-center) is enabled, channel preferences."
               },
               "tag_ids": {
                 "type": "array",
@@ -17567,6 +17576,15 @@
                 "items": {
                   "type": "integer"
                 }
+              },
+              "trigger_mode": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "api"
+                ],
+                "default": "none",
+                "description": "Set to `api` to create a repeatable send that you trigger through the API. Customer.io does not activate it when you create it."
               }
             },
             "required": [
@@ -17639,7 +17657,7 @@
               "recipient_file_url": {
                 "type": "string",
                 "format": "uri",
-                "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a one-time send](/integrations/api/app/getnewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/sendnewsletter/) or [schedule](/integrations/api/app/schedulenewsletter/).\n"
+                "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a send](/integrations/api/app/getnewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/sendnewsletter/) or [schedule](/integrations/api/app/schedulenewsletter/).\n"
               },
               "recipients": {
                 "type": "object",
@@ -17717,7 +17735,7 @@
               },
               "subscription_topic_id": {
                 "type": "integer",
-                "description": "The one-time send audience's subscription topic ID. Required when [subscription center](/journeys/channels/subscriptions/center/#enable-sub-center) is enabled; otherwise sends to globally subscribed profiles."
+                "description": "The one-time send audience's subscription topic ID. If you leave it out, the one-time send goes to all subscribed people, which respects global unsubscribes and, when your [subscription center](/messaging/channels/subscriptions/center/#enable-sub-center) is enabled, channel preferences."
               },
               "tag_ids": {
                 "type": "array",
@@ -17725,6 +17743,15 @@
                 "items": {
                   "type": "integer"
                 }
+              },
+              "trigger_mode": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "api"
+                ],
+                "default": "none",
+                "description": "Set to `api` to create a repeatable send that you trigger through the API. Customer.io does not activate it when you create it."
               }
             },
             "required": [
@@ -17797,7 +17824,7 @@
               "recipient_file_url": {
                 "type": "string",
                 "format": "uri",
-                "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a one-time send](/integrations/api/app/getnewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/sendnewsletter/) or [schedule](/integrations/api/app/schedulenewsletter/).\n"
+                "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a send](/integrations/api/app/getnewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/sendnewsletter/) or [schedule](/integrations/api/app/schedulenewsletter/).\n"
               },
               "recipients": {
                 "type": "object",
@@ -17875,7 +17902,7 @@
               },
               "subscription_topic_id": {
                 "type": "integer",
-                "description": "The one-time send audience's subscription topic ID. Required when [subscription center](/journeys/channels/subscriptions/center/#enable-sub-center) is enabled; otherwise sends to globally subscribed profiles."
+                "description": "The one-time send audience's subscription topic ID. If you leave it out, the one-time send goes to all subscribed people, which respects global unsubscribes and, when your [subscription center](/messaging/channels/subscriptions/center/#enable-sub-center) is enabled, channel preferences."
               },
               "tag_ids": {
                 "type": "array",
@@ -17883,6 +17910,15 @@
                 "items": {
                   "type": "integer"
                 }
+              },
+              "trigger_mode": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "api"
+                ],
+                "default": "none",
+                "description": "Set to `api` to create a repeatable send that you trigger through the API. Customer.io does not activate it when you create it."
               },
               "web_origin": {
                 "type": "string",
@@ -17961,7 +17997,7 @@
               "recipient_file_url": {
                 "type": "string",
                 "format": "uri",
-                "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a one-time send](/integrations/api/app/getnewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/sendnewsletter/) or [schedule](/integrations/api/app/schedulenewsletter/).\n"
+                "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a send](/integrations/api/app/getnewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/sendnewsletter/) or [schedule](/integrations/api/app/schedulenewsletter/).\n"
               },
               "recipients": {
                 "type": "object",
@@ -18034,7 +18070,7 @@
               },
               "subscription_topic_id": {
                 "type": "integer",
-                "description": "The one-time send audience's subscription topic ID. Required when [subscription center](/journeys/channels/subscriptions/center/#enable-sub-center) is enabled; otherwise sends to globally subscribed profiles."
+                "description": "The one-time send audience's subscription topic ID. If you leave it out, the one-time send goes to all subscribed people, which respects global unsubscribes and, when your [subscription center](/messaging/channels/subscriptions/center/#enable-sub-center) is enabled, channel preferences."
               },
               "tag_ids": {
                 "type": "array",
@@ -18042,6 +18078,15 @@
                 "items": {
                   "type": "integer"
                 }
+              },
+              "trigger_mode": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "api"
+                ],
+                "default": "none",
+                "description": "Set to `api` to create a repeatable send that you trigger through the API. Customer.io does not activate it when you create it."
               }
             },
             "required": [
@@ -18129,7 +18174,7 @@
               "recipient_file_url": {
                 "type": "string",
                 "format": "uri",
-                "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a one-time send](/integrations/api/app/getnewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/sendnewsletter/) or [schedule](/integrations/api/app/schedulenewsletter/).\n"
+                "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a send](/integrations/api/app/getnewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/sendnewsletter/) or [schedule](/integrations/api/app/schedulenewsletter/).\n"
               },
               "recipients": {
                 "type": "object",
@@ -18202,7 +18247,7 @@
               },
               "subscription_topic_id": {
                 "type": "integer",
-                "description": "The one-time send audience's subscription topic ID. Required when [subscription center](/journeys/channels/subscriptions/center/#enable-sub-center) is enabled; otherwise sends to globally subscribed profiles."
+                "description": "The one-time send audience's subscription topic ID. If you leave it out, the one-time send goes to all subscribed people, which respects global unsubscribes and, when your [subscription center](/messaging/channels/subscriptions/center/#enable-sub-center) is enabled, channel preferences."
               },
               "tag_ids": {
                 "type": "array",
@@ -18210,6 +18255,15 @@
                 "items": {
                   "type": "integer"
                 }
+              },
+              "trigger_mode": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "api"
+                ],
+                "default": "none",
+                "description": "Set to `api` to create a repeatable send that you trigger through the API. Customer.io does not activate it when you create it."
               }
             },
             "required": [
@@ -18285,7 +18339,7 @@
               "recipient_file_url": {
                 "type": "string",
                 "format": "uri",
-                "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a one-time send](/integrations/api/app/getnewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/sendnewsletter/) or [schedule](/integrations/api/app/schedulenewsletter/).\n"
+                "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a send](/integrations/api/app/getnewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/sendnewsletter/) or [schedule](/integrations/api/app/schedulenewsletter/).\n"
               },
               "recipients": {
                 "type": "object",
@@ -18358,7 +18412,7 @@
               },
               "subscription_topic_id": {
                 "type": "integer",
-                "description": "The one-time send audience's subscription topic ID. Required when [subscription center](/journeys/channels/subscriptions/center/#enable-sub-center) is enabled; otherwise sends to globally subscribed profiles."
+                "description": "The one-time send audience's subscription topic ID. If you leave it out, the one-time send goes to all subscribed people, which respects global unsubscribes and, when your [subscription center](/messaging/channels/subscriptions/center/#enable-sub-center) is enabled, channel preferences."
               },
               "tag_ids": {
                 "type": "array",
@@ -18366,6 +18420,15 @@
                 "items": {
                   "type": "integer"
                 }
+              },
+              "trigger_mode": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "api"
+                ],
+                "default": "none",
+                "description": "Set to `api` to create a repeatable send that you trigger through the API. Customer.io does not activate it when you create it."
               }
             },
             "required": [
@@ -18405,7 +18468,7 @@
           "recipient_file_url": {
             "type": "string",
             "format": "uri",
-            "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a one-time send](/integrations/api/app/getnewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/sendnewsletter/) or [schedule](/integrations/api/app/schedulenewsletter/).\n"
+            "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a send](/integrations/api/app/getnewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/sendnewsletter/) or [schedule](/integrations/api/app/schedulenewsletter/).\n"
           },
           "recipients": {
             "type": "object",
@@ -18478,7 +18541,7 @@
           },
           "subscription_topic_id": {
             "type": "integer",
-            "description": "The one-time send audience's subscription topic ID. Required when [subscription center](/journeys/channels/subscriptions/center/#enable-sub-center) is enabled; otherwise sends to globally subscribed profiles."
+            "description": "The one-time send audience's subscription topic ID. If you leave it out, the one-time send goes to all subscribed people, which respects global unsubscribes and, when your [subscription center](/messaging/channels/subscriptions/center/#enable-sub-center) is enabled, channel preferences."
           },
           "tag_ids": {
             "type": "array",
@@ -18486,6 +18549,15 @@
             "items": {
               "type": "integer"
             }
+          },
+          "trigger_mode": {
+            "type": "string",
+            "enum": [
+              "none",
+              "api"
+            ],
+            "default": "none",
+            "description": "Set to `api` to create a repeatable send that you trigger through the API. Customer.io does not activate it when you create it."
           }
         }
       },
@@ -18617,7 +18689,7 @@
           "recipient_file_url": {
             "type": "string",
             "format": "uri",
-            "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a one-time send](/integrations/api/app/getnewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/sendnewsletter/) or [schedule](/integrations/api/app/schedulenewsletter/).\n"
+            "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a send](/integrations/api/app/getnewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/sendnewsletter/) or [schedule](/integrations/api/app/schedulenewsletter/).\n"
           },
           "recipients": {
             "type": "object",
@@ -18690,7 +18762,7 @@
           },
           "subscription_topic_id": {
             "type": "integer",
-            "description": "The one-time send audience's subscription topic ID. Required when [subscription center](/journeys/channels/subscriptions/center/#enable-sub-center) is enabled; otherwise sends to globally subscribed profiles."
+            "description": "The one-time send audience's subscription topic ID. If you leave it out, the one-time send goes to all subscribed people, which respects global unsubscribes and, when your [subscription center](/messaging/channels/subscriptions/center/#enable-sub-center) is enabled, channel preferences."
           },
           "tag_ids": {
             "type": "array",
@@ -18698,6 +18770,15 @@
             "items": {
               "type": "integer"
             }
+          },
+          "trigger_mode": {
+            "type": "string",
+            "enum": [
+              "none",
+              "api"
+            ],
+            "default": "none",
+            "description": "Set to `api` to create a repeatable send that you trigger through the API. Customer.io does not activate it when you create it."
           }
         },
         "required": [
@@ -18771,7 +18852,7 @@
           "recipient_file_url": {
             "type": "string",
             "format": "uri",
-            "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a one-time send](/integrations/api/app/getnewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/sendnewsletter/) or [schedule](/integrations/api/app/schedulenewsletter/).\n"
+            "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a send](/integrations/api/app/getnewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/sendnewsletter/) or [schedule](/integrations/api/app/schedulenewsletter/).\n"
           },
           "recipients": {
             "type": "object",
@@ -18844,7 +18925,7 @@
           },
           "subscription_topic_id": {
             "type": "integer",
-            "description": "The one-time send audience's subscription topic ID. Required when [subscription center](/journeys/channels/subscriptions/center/#enable-sub-center) is enabled; otherwise sends to globally subscribed profiles."
+            "description": "The one-time send audience's subscription topic ID. If you leave it out, the one-time send goes to all subscribed people, which respects global unsubscribes and, when your [subscription center](/messaging/channels/subscriptions/center/#enable-sub-center) is enabled, channel preferences."
           },
           "tag_ids": {
             "type": "array",
@@ -18852,6 +18933,15 @@
             "items": {
               "type": "integer"
             }
+          },
+          "trigger_mode": {
+            "type": "string",
+            "enum": [
+              "none",
+              "api"
+            ],
+            "default": "none",
+            "description": "Set to `api` to create a repeatable send that you trigger through the API. Customer.io does not activate it when you create it."
           }
         },
         "required": [
@@ -18924,7 +19014,7 @@
           "recipient_file_url": {
             "type": "string",
             "format": "uri",
-            "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a one-time send](/integrations/api/app/getnewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/sendnewsletter/) or [schedule](/integrations/api/app/schedulenewsletter/).\n"
+            "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a send](/integrations/api/app/getnewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/sendnewsletter/) or [schedule](/integrations/api/app/schedulenewsletter/).\n"
           },
           "recipients": {
             "type": "object",
@@ -19002,7 +19092,7 @@
           },
           "subscription_topic_id": {
             "type": "integer",
-            "description": "The one-time send audience's subscription topic ID. Required when [subscription center](/journeys/channels/subscriptions/center/#enable-sub-center) is enabled; otherwise sends to globally subscribed profiles."
+            "description": "The one-time send audience's subscription topic ID. If you leave it out, the one-time send goes to all subscribed people, which respects global unsubscribes and, when your [subscription center](/messaging/channels/subscriptions/center/#enable-sub-center) is enabled, channel preferences."
           },
           "tag_ids": {
             "type": "array",
@@ -19010,6 +19100,15 @@
             "items": {
               "type": "integer"
             }
+          },
+          "trigger_mode": {
+            "type": "string",
+            "enum": [
+              "none",
+              "api"
+            ],
+            "default": "none",
+            "description": "Set to `api` to create a repeatable send that you trigger through the API. Customer.io does not activate it when you create it."
           }
         },
         "required": [
@@ -19082,7 +19181,7 @@
           "recipient_file_url": {
             "type": "string",
             "format": "uri",
-            "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a one-time send](/integrations/api/app/getnewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/sendnewsletter/) or [schedule](/integrations/api/app/schedulenewsletter/).\n"
+            "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a send](/integrations/api/app/getnewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/sendnewsletter/) or [schedule](/integrations/api/app/schedulenewsletter/).\n"
           },
           "recipients": {
             "type": "object",
@@ -19160,7 +19259,7 @@
           },
           "subscription_topic_id": {
             "type": "integer",
-            "description": "The one-time send audience's subscription topic ID. Required when [subscription center](/journeys/channels/subscriptions/center/#enable-sub-center) is enabled; otherwise sends to globally subscribed profiles."
+            "description": "The one-time send audience's subscription topic ID. If you leave it out, the one-time send goes to all subscribed people, which respects global unsubscribes and, when your [subscription center](/messaging/channels/subscriptions/center/#enable-sub-center) is enabled, channel preferences."
           },
           "tag_ids": {
             "type": "array",
@@ -19168,6 +19267,15 @@
             "items": {
               "type": "integer"
             }
+          },
+          "trigger_mode": {
+            "type": "string",
+            "enum": [
+              "none",
+              "api"
+            ],
+            "default": "none",
+            "description": "Set to `api` to create a repeatable send that you trigger through the API. Customer.io does not activate it when you create it."
           },
           "web_origin": {
             "type": "string",
@@ -19246,7 +19354,7 @@
           "recipient_file_url": {
             "type": "string",
             "format": "uri",
-            "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a one-time send](/integrations/api/app/getnewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/sendnewsletter/) or [schedule](/integrations/api/app/schedulenewsletter/).\n"
+            "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a send](/integrations/api/app/getnewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/sendnewsletter/) or [schedule](/integrations/api/app/schedulenewsletter/).\n"
           },
           "recipients": {
             "type": "object",
@@ -19319,7 +19427,7 @@
           },
           "subscription_topic_id": {
             "type": "integer",
-            "description": "The one-time send audience's subscription topic ID. Required when [subscription center](/journeys/channels/subscriptions/center/#enable-sub-center) is enabled; otherwise sends to globally subscribed profiles."
+            "description": "The one-time send audience's subscription topic ID. If you leave it out, the one-time send goes to all subscribed people, which respects global unsubscribes and, when your [subscription center](/messaging/channels/subscriptions/center/#enable-sub-center) is enabled, channel preferences."
           },
           "tag_ids": {
             "type": "array",
@@ -19327,6 +19435,15 @@
             "items": {
               "type": "integer"
             }
+          },
+          "trigger_mode": {
+            "type": "string",
+            "enum": [
+              "none",
+              "api"
+            ],
+            "default": "none",
+            "description": "Set to `api` to create a repeatable send that you trigger through the API. Customer.io does not activate it when you create it."
           }
         },
         "required": [
@@ -19412,7 +19529,7 @@
           "recipient_file_url": {
             "type": "string",
             "format": "uri",
-            "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a one-time send](/integrations/api/app/getnewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/sendnewsletter/) or [schedule](/integrations/api/app/schedulenewsletter/).\n"
+            "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a send](/integrations/api/app/getnewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/sendnewsletter/) or [schedule](/integrations/api/app/schedulenewsletter/).\n"
           },
           "recipients": {
             "type": "object",
@@ -19485,7 +19602,7 @@
           },
           "subscription_topic_id": {
             "type": "integer",
-            "description": "The one-time send audience's subscription topic ID. Required when [subscription center](/journeys/channels/subscriptions/center/#enable-sub-center) is enabled; otherwise sends to globally subscribed profiles."
+            "description": "The one-time send audience's subscription topic ID. If you leave it out, the one-time send goes to all subscribed people, which respects global unsubscribes and, when your [subscription center](/messaging/channels/subscriptions/center/#enable-sub-center) is enabled, channel preferences."
           },
           "tag_ids": {
             "type": "array",
@@ -19493,6 +19610,15 @@
             "items": {
               "type": "integer"
             }
+          },
+          "trigger_mode": {
+            "type": "string",
+            "enum": [
+              "none",
+              "api"
+            ],
+            "default": "none",
+            "description": "Set to `api` to create a repeatable send that you trigger through the API. Customer.io does not activate it when you create it."
           }
         },
         "required": [
@@ -19580,7 +19706,7 @@
           "recipient_file_url": {
             "type": "string",
             "format": "uri",
-            "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a one-time send](/integrations/api/app/getnewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/sendnewsletter/) or [schedule](/integrations/api/app/schedulenewsletter/).\n"
+            "description": "A URL pointing to a CSV of recipients, used instead of the `recipients` filter. Customer.io resolves the file in the background, so this request can't also send or schedule. Poll [Get a send](/integrations/api/app/getnewsletters/) until `recipient_file_status` is `done`, then call [send](/integrations/api/app/sendnewsletter/) or [schedule](/integrations/api/app/schedulenewsletter/).\n"
           },
           "recipients": {
             "type": "object",
@@ -19653,7 +19779,7 @@
           },
           "subscription_topic_id": {
             "type": "integer",
-            "description": "The one-time send audience's subscription topic ID. Required when [subscription center](/journeys/channels/subscriptions/center/#enable-sub-center) is enabled; otherwise sends to globally subscribed profiles."
+            "description": "The one-time send audience's subscription topic ID. If you leave it out, the one-time send goes to all subscribed people, which respects global unsubscribes and, when your [subscription center](/messaging/channels/subscriptions/center/#enable-sub-center) is enabled, channel preferences."
           },
           "tag_ids": {
             "type": "array",
@@ -19661,6 +19787,15 @@
             "items": {
               "type": "integer"
             }
+          },
+          "trigger_mode": {
+            "type": "string",
+            "enum": [
+              "none",
+              "api"
+            ],
+            "default": "none",
+            "description": "Set to `api` to create a repeatable send that you trigger through the API. Customer.io does not activate it when you create it."
           }
         },
         "required": [
@@ -20173,6 +20308,22 @@
             "readOnly": true,
             "description": "The [IANA timezone name](/journeys/send/timezones/example-timezones/#region-format) of the schedule (for example, `America/New_York`). Customer.io includes this field only when the active schedule has a timezone. It's omitted otherwise.\n"
           },
+          "trigger_activated_at": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "unix timestamp",
+            "description": "When you activated the repeatable send. This is `null` for a one-time send and until you activate a repeatable send."
+          },
+          "trigger_mode": {
+            "type": "string",
+            "enum": [
+              "none",
+              "api"
+            ],
+            "description": "`api` for a repeatable send that you trigger through the API. `none` for a one-time send."
+          },
           "type": {
             "x-scalar-ignore": true,
             "description": "Channel type for a one-time send or one-time send content variant.",
@@ -20222,6 +20373,8 @@
           "tags": [
             "Product Updates"
           ],
+          "trigger_activated_at": null,
+          "trigger_mode": "none",
           "type": "email",
           "updated": 1481653929
         }
@@ -20627,7 +20780,7 @@
           },
           "with_content": {
             "type": "boolean",
-            "description": "Set to `true` to include message content in `sent` events, topic preferences in `cio_subscription_preferences_changed` events, and the new attribute value in `customer_email_tracking_consent_granted` and `customer_email_tracking_consent_denied` events. This is the **Body content** option in the UI.",
+            "description": "Set to `true` to include message content in `sent` events, topic and channel preferences in `cio_subscription_preferences_changed` events, and the new attribute value in `customer_email_tracking_consent_granted` and `customer_email_tracking_consent_denied` events. This is the **Body content** option in the UI.",
             "example": false
           }
         }
@@ -69503,12 +69656,12 @@
       "Track-Bearer-Auth": {
         "type": "http",
         "scheme": "bearer",
-        "description": "A private key (`sk_`) or public key (`pk_`), used as `Authorization: Bearer <key>`. To route Track API data to destinations outside Customer.io, associate your public or private key with an integration source. Customer.io uses the integration source to determine where to send traffic from the key. If your workspace is configured to route Track API data to destinations outside Customer.io, the Track API rejects requests made with a key that has no integration source or whose integration source is disabled (`403 Forbidden`). Enable the source again to use the key. Create keys on the [API Credentials page](https://fly.customer.io/settings/api_credentials).\n\nUse a private key on your server. Use a public key in a browser or mobile app.\n"
+        "description": "A private key (`sk_`) or public key (`pk_`), used as `Authorization: Bearer <key>`. To route Track API data to destinations outside Customer.io, associate your public or private key with an integration source. Customer.io uses the integration source to determine where to send traffic from the key. If your workspace is configured to route Track API data to destinations outside Customer.io, the Track API rejects requests made with a key that has no integration source or whose integration source is disabled (`403 Forbidden`). Enable the source again to use the key. Create keys on the [API Credentials page](https://fly.customer.io/workspaces/last/settings/api_credentials).\n\nUse a private key on your server. Use a public key in a browser or mobile app.\n"
       },
       "Tracking-API-Key": {
         "type": "http",
         "scheme": "basic",
-        "description": "Legacy Track credentials: your **Site ID** and **Track API key**, **Base-64 encoded** in the format `site_id:api_key`. For new integrations, use a private or public key as a bearer token instead.\n\nYou can find your Site ID and Track API key on the [API Credentials page](https://fly.customer.io/settings/api_credentials).\n"
+        "description": "Legacy Track credentials: your **Site ID** and **Track API key**, **Base-64 encoded** in the format `site_id:api_key`. For new integrations, use a private or public key as a bearer token instead.\n\nYou can find your Site ID and Track API key on the [API Credentials page](https://fly.customer.io/workspaces/last/settings/api_credentials). The **Legacy keys** table shows and copies a pair as one value, `site_id:key`: the Site ID is the part before the colon, and the API key is the part after it.\n"
       }
     }
   }
