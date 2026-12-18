@@ -127,7 +127,7 @@
     {
       "name": "Subscription Center",
       "x-displayName": "Subscriptions",
-      "description": "A subscription center differentiates the types of messages available for your product. Your audience sets subscription preferences by name, but we record subscription preferences by topic ID. You can use these endpoints to get a list of topics and names, helping you understand your audience's subscription preferences.\n"
+      "description": "Look up the topics and channels in your subscription center and the subscription preferences that people set there, generate a link to a person's subscription center page, and manage SMS and WhatsApp opt-outs. Subscription preferences and opt-outs are separate: a subscription preference is a person's choice about a topic, and an opt-out stops a person from getting messages from one sender on SMS or WhatsApp.\n\nA subscription center differentiates the types of messages available for your product. Your audience sets subscription preferences by name, but Customer.io records them by topic ID. Use the topic endpoints to match topic IDs to the names your audience sees.\n\nA person opts out of a specific sender on a specific channel. For example, a person can opt out of SMS from one sender number and keep getting messages from another. Use the opt-out endpoints to list opt-outs across your workspace or for one profile, and to opt a person out of, or back in to, specific senders.\n"
     },
     {
       "name": "Workspaces",
@@ -46444,7 +46444,7 @@
                   "attachments": {
                     "x-scalar-ignore": true,
                     "type": "object",
-                    "description": "A dictionary of attachments where the filename is the key and the value is the base64-encoded contents. The filename must include the extension (i.e. `name.csv`). The base64-encoded contents of all your attachments can total up to 2MB.",
+                    "description": "A dictionary of attachments where the filename is the key and the value is the base64-encoded contents. The filename must include the extension (i.e. `name.csv`). Customer.io refuses some file types, like `.exe`; see the [transactional FAQ](/messaging/send/transactional/faq/#what-attachment-file-types-are-forbidden). The base64-encoded contents of all your attachments can total up to 2MB.",
                     "properties": {
                       "<file-name>": {
                         "type": "string",
@@ -46666,7 +46666,7 @@
             }
           },
           "400": {
-            "description": "The request was malformed or the attachment is not base64-encoded.",
+            "description": "The request was malformed, an attachment isn't base64-encoded, or an attachment name contains characters that aren't allowed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -46689,7 +46689,7 @@
             }
           },
           "403": {
-            "description": "Your attachment is not in a recognized format.",
+            "description": "An attachment has a forbidden file type.",
             "content": {
               "application/json": {
                 "schema": {
@@ -46701,7 +46701,7 @@
                         "error": {
                           "type": "string",
                           "description": "Describes the error that caused your request to fail.",
-                          "example": "Forbidden file type xyz for attachment filename.xyz."
+                          "example": "Attachment \"invoice.exe\" isn't allowed."
                         }
                       }
                     }
@@ -93636,7 +93636,7 @@
             "Bearer-Auth": []
           }
         ],
-        "description": "Returns a list of workspaces in your account.",
+        "description": "Customer.io returns the workspaces that your key can access. To see all workspaces and their usage, the person who created your key must still belong to your account. That person also needs permission to view the account, view billing, or create workspaces. Otherwise, Customer.io only returns the workspace that your key belongs to, and only includes its `id` and `name`.",
         "tags": [
           "Workspaces"
         ],
@@ -111419,7 +111419,7 @@
       "attachments": {
         "x-scalar-ignore": true,
         "type": "object",
-        "description": "A dictionary of attachments where the filename is the key and the value is the base64-encoded contents. The filename must include the extension (i.e. `name.csv`). The base64-encoded contents of all your attachments can total up to 2MB.",
+        "description": "A dictionary of attachments where the filename is the key and the value is the base64-encoded contents. The filename must include the extension (i.e. `name.csv`). Customer.io refuses some file types, like `.exe`; see the [transactional FAQ](/messaging/send/transactional/faq/#what-attachment-file-types-are-forbidden). The base64-encoded contents of all your attachments can total up to 2MB.",
         "properties": {
           "<file-name>": {
             "type": "string",
@@ -111524,7 +111524,7 @@
           "attachments": {
             "x-scalar-ignore": true,
             "type": "object",
-            "description": "A dictionary of attachments where the filename is the key and the value is the base64-encoded contents. The filename must include the extension (i.e. `name.csv`). The base64-encoded contents of all your attachments can total up to 2MB.",
+            "description": "A dictionary of attachments where the filename is the key and the value is the base64-encoded contents. The filename must include the extension (i.e. `name.csv`). Customer.io refuses some file types, like `.exe`; see the [transactional FAQ](/messaging/send/transactional/faq/#what-attachment-file-types-are-forbidden). The base64-encoded contents of all your attachments can total up to 2MB.",
             "properties": {
               "<file-name>": {
                 "type": "string",
@@ -149599,7 +149599,7 @@
           "attachments": {
             "x-scalar-ignore": true,
             "type": "object",
-            "description": "A dictionary of attachments where the filename is the key and the value is the base64-encoded contents. The filename must include the extension (i.e. `name.csv`). The base64-encoded contents of all your attachments can total up to 2MB.",
+            "description": "A dictionary of attachments where the filename is the key and the value is the base64-encoded contents. The filename must include the extension (i.e. `name.csv`). Customer.io refuses some file types, like `.exe`; see the [transactional FAQ](/messaging/send/transactional/faq/#what-attachment-file-types-are-forbidden). The base64-encoded contents of all your attachments can total up to 2MB.",
             "properties": {
               "<file-name>": {
                 "type": "string",

@@ -15985,7 +15985,7 @@
       "attachments": {
         "x-scalar-ignore": true,
         "type": "object",
-        "description": "A dictionary of attachments where the filename is the key and the value is the base64-encoded contents. The filename must include the extension (i.e. `name.csv`). The base64-encoded contents of all your attachments can total up to 2MB.",
+        "description": "A dictionary of attachments where the filename is the key and the value is the base64-encoded contents. The filename must include the extension (i.e. `name.csv`). Customer.io refuses some file types, like `.exe`; see the [transactional FAQ](/messaging/send/transactional/faq/#what-attachment-file-types-are-forbidden). The base64-encoded contents of all your attachments can total up to 2MB.",
         "properties": {
           "<file-name>": {
             "type": "string",
@@ -16090,7 +16090,7 @@
           "attachments": {
             "x-scalar-ignore": true,
             "type": "object",
-            "description": "A dictionary of attachments where the filename is the key and the value is the base64-encoded contents. The filename must include the extension (i.e. `name.csv`). The base64-encoded contents of all your attachments can total up to 2MB.",
+            "description": "A dictionary of attachments where the filename is the key and the value is the base64-encoded contents. The filename must include the extension (i.e. `name.csv`). Customer.io refuses some file types, like `.exe`; see the [transactional FAQ](/messaging/send/transactional/faq/#what-attachment-file-types-are-forbidden). The base64-encoded contents of all your attachments can total up to 2MB.",
             "properties": {
               "<file-name>": {
                 "type": "string",
@@ -54165,7 +54165,7 @@
           "attachments": {
             "x-scalar-ignore": true,
             "type": "object",
-            "description": "A dictionary of attachments where the filename is the key and the value is the base64-encoded contents. The filename must include the extension (i.e. `name.csv`). The base64-encoded contents of all your attachments can total up to 2MB.",
+            "description": "A dictionary of attachments where the filename is the key and the value is the base64-encoded contents. The filename must include the extension (i.e. `name.csv`). Customer.io refuses some file types, like `.exe`; see the [transactional FAQ](/messaging/send/transactional/faq/#what-attachment-file-types-are-forbidden). The base64-encoded contents of all your attachments can total up to 2MB.",
             "properties": {
               "<file-name>": {
                 "type": "string",
