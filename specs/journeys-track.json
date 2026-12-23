@@ -7703,11 +7703,10 @@
   "components": {
     "parameters": {
       "workspace_id_header": {
-        "x-scalar-ignore": true,
         "name": "X-Workspace-Id",
         "in": "header",
         "required": false,
-        "description": "The numeric ID of the workspace you want to send a message in. This header is only needed when you authenticate with a service-account bearer token (`sa_live_…`). Service accounts work across workspaces, so you must supply this header so we know which workspace to send from. You can omit this header when you authenticate with a standard App API key, which is always scoped to one workspace.\n",
+        "description": "The ID of the workspace the request acts in. Send it when you authenticate with a service account token, because a token can reach more than one workspace. You don't need it with a private key or a legacy App API key, which belongs to one workspace.\n",
         "schema": {
           "type": "integer",
           "example": 100
@@ -20938,7 +20937,7 @@
               "object",
               "null"
             ],
-            "description": "Customer.io lets people enter the API-triggered automation at this fixed rate instead of all at the same time. For an automation with one message, this is the send rate. Later messages in a longer workflow follow your workflow and can go out faster. We determine your audience once, on the first run. The trigger counts toward your queue limit until everyone enters, the send expires, or you cancel it. If you omit `rate_limit` or set it to `null`, the trigger uses the [send rate saved on the automation](/messaging/send/automations/api-triggered-automations/set-up/#default-send-rate), if there is one. A `rate_limit` in your request overrides the saved send rate. See [Limit the send rate](/messaging/send/automations/api-triggered-automations/set-up/#rate-limit).\n",
+            "description": "Customer.io lets people enter the API-triggered automation at this fixed rate instead of all at the same time. For an automation with one message, this is the send rate. Later messages in a longer workflow follow your workflow and can go out faster. We determine your audience once, on the first run. If you omit `rate_limit` or set it to `null`, the trigger uses the [send rate saved on the automation](/messaging/send/automations/api-triggered-automations/set-up/#default-send-rate), if there is one. A `rate_limit` in your request overrides the saved send rate. See [Limit the send rate](/messaging/send/automations/api-triggered-automations/set-up/#rate-limit).\n",
             "required": [
               "rate",
               "period"
@@ -31497,7 +31496,7 @@
                   "object",
                   "null"
                 ],
-                "description": "Customer.io lets people enter the API-triggered automation at this fixed rate instead of all at the same time. For an automation with one message, this is the send rate. Later messages in a longer workflow follow your workflow and can go out faster. We determine your audience once, on the first run. The trigger counts toward your queue limit until everyone enters, the send expires, or you cancel it. If you omit `rate_limit` or set it to `null`, the trigger uses the [send rate saved on the automation](/messaging/send/automations/api-triggered-automations/set-up/#default-send-rate), if there is one. A `rate_limit` in your request overrides the saved send rate. See [Limit the send rate](/messaging/send/automations/api-triggered-automations/set-up/#rate-limit).\n",
+                "description": "Customer.io lets people enter the API-triggered automation at this fixed rate instead of all at the same time. For an automation with one message, this is the send rate. Later messages in a longer workflow follow your workflow and can go out faster. We determine your audience once, on the first run. If you omit `rate_limit` or set it to `null`, the trigger uses the [send rate saved on the automation](/messaging/send/automations/api-triggered-automations/set-up/#default-send-rate), if there is one. A `rate_limit` in your request overrides the saved send rate. See [Limit the send rate](/messaging/send/automations/api-triggered-automations/set-up/#rate-limit).\n",
                 "required": [
                   "rate",
                   "period"
@@ -36571,7 +36570,7 @@
                   "object",
                   "null"
                 ],
-                "description": "Customer.io lets people enter the API-triggered automation at this fixed rate instead of all at the same time. For an automation with one message, this is the send rate. Later messages in a longer workflow follow your workflow and can go out faster. We determine your audience once, on the first run. The trigger counts toward your queue limit until everyone enters, the send expires, or you cancel it. If you omit `rate_limit` or set it to `null`, the trigger uses the [send rate saved on the automation](/messaging/send/automations/api-triggered-automations/set-up/#default-send-rate), if there is one. A `rate_limit` in your request overrides the saved send rate. See [Limit the send rate](/messaging/send/automations/api-triggered-automations/set-up/#rate-limit).\n",
+                "description": "Customer.io lets people enter the API-triggered automation at this fixed rate instead of all at the same time. For an automation with one message, this is the send rate. Later messages in a longer workflow follow your workflow and can go out faster. We determine your audience once, on the first run. If you omit `rate_limit` or set it to `null`, the trigger uses the [send rate saved on the automation](/messaging/send/automations/api-triggered-automations/set-up/#default-send-rate), if there is one. A `rate_limit` in your request overrides the saved send rate. See [Limit the send rate](/messaging/send/automations/api-triggered-automations/set-up/#rate-limit).\n",
                 "required": [
                   "rate",
                   "period"
@@ -39714,7 +39713,7 @@
                   "object",
                   "null"
                 ],
-                "description": "Customer.io lets people enter the API-triggered automation at this fixed rate instead of all at the same time. For an automation with one message, this is the send rate. Later messages in a longer workflow follow your workflow and can go out faster. We determine your audience once, on the first run. The trigger counts toward your queue limit until everyone enters, the send expires, or you cancel it. If you omit `rate_limit` or set it to `null`, the trigger uses the [send rate saved on the automation](/messaging/send/automations/api-triggered-automations/set-up/#default-send-rate), if there is one. A `rate_limit` in your request overrides the saved send rate. See [Limit the send rate](/messaging/send/automations/api-triggered-automations/set-up/#rate-limit).\n",
+                "description": "Customer.io lets people enter the API-triggered automation at this fixed rate instead of all at the same time. For an automation with one message, this is the send rate. Later messages in a longer workflow follow your workflow and can go out faster. We determine your audience once, on the first run. If you omit `rate_limit` or set it to `null`, the trigger uses the [send rate saved on the automation](/messaging/send/automations/api-triggered-automations/set-up/#default-send-rate), if there is one. A `rate_limit` in your request overrides the saved send rate. See [Limit the send rate](/messaging/send/automations/api-triggered-automations/set-up/#rate-limit).\n",
                 "required": [
                   "rate",
                   "period"
@@ -42856,7 +42855,7 @@
                   "object",
                   "null"
                 ],
-                "description": "Customer.io lets people enter the API-triggered automation at this fixed rate instead of all at the same time. For an automation with one message, this is the send rate. Later messages in a longer workflow follow your workflow and can go out faster. We determine your audience once, on the first run. The trigger counts toward your queue limit until everyone enters, the send expires, or you cancel it. If you omit `rate_limit` or set it to `null`, the trigger uses the [send rate saved on the automation](/messaging/send/automations/api-triggered-automations/set-up/#default-send-rate), if there is one. A `rate_limit` in your request overrides the saved send rate. See [Limit the send rate](/messaging/send/automations/api-triggered-automations/set-up/#rate-limit).\n",
+                "description": "Customer.io lets people enter the API-triggered automation at this fixed rate instead of all at the same time. For an automation with one message, this is the send rate. Later messages in a longer workflow follow your workflow and can go out faster. We determine your audience once, on the first run. If you omit `rate_limit` or set it to `null`, the trigger uses the [send rate saved on the automation](/messaging/send/automations/api-triggered-automations/set-up/#default-send-rate), if there is one. A `rate_limit` in your request overrides the saved send rate. See [Limit the send rate](/messaging/send/automations/api-triggered-automations/set-up/#rate-limit).\n",
                 "required": [
                   "rate",
                   "period"
@@ -45993,7 +45992,7 @@
                   "object",
                   "null"
                 ],
-                "description": "Customer.io lets people enter the API-triggered automation at this fixed rate instead of all at the same time. For an automation with one message, this is the send rate. Later messages in a longer workflow follow your workflow and can go out faster. We determine your audience once, on the first run. The trigger counts toward your queue limit until everyone enters, the send expires, or you cancel it. If you omit `rate_limit` or set it to `null`, the trigger uses the [send rate saved on the automation](/messaging/send/automations/api-triggered-automations/set-up/#default-send-rate), if there is one. A `rate_limit` in your request overrides the saved send rate. See [Limit the send rate](/messaging/send/automations/api-triggered-automations/set-up/#rate-limit).\n",
+                "description": "Customer.io lets people enter the API-triggered automation at this fixed rate instead of all at the same time. For an automation with one message, this is the send rate. Later messages in a longer workflow follow your workflow and can go out faster. We determine your audience once, on the first run. If you omit `rate_limit` or set it to `null`, the trigger uses the [send rate saved on the automation](/messaging/send/automations/api-triggered-automations/set-up/#default-send-rate), if there is one. A `rate_limit` in your request overrides the saved send rate. See [Limit the send rate](/messaging/send/automations/api-triggered-automations/set-up/#rate-limit).\n",
                 "required": [
                   "rate",
                   "period"
@@ -49248,7 +49247,7 @@
                   "object",
                   "null"
                 ],
-                "description": "Customer.io lets people enter the API-triggered automation at this fixed rate instead of all at the same time. For an automation with one message, this is the send rate. Later messages in a longer workflow follow your workflow and can go out faster. We determine your audience once, on the first run. The trigger counts toward your queue limit until everyone enters, the send expires, or you cancel it. If you omit `rate_limit` or set it to `null`, the trigger uses the [send rate saved on the automation](/messaging/send/automations/api-triggered-automations/set-up/#default-send-rate), if there is one. A `rate_limit` in your request overrides the saved send rate. See [Limit the send rate](/messaging/send/automations/api-triggered-automations/set-up/#rate-limit).\n",
+                "description": "Customer.io lets people enter the API-triggered automation at this fixed rate instead of all at the same time. For an automation with one message, this is the send rate. Later messages in a longer workflow follow your workflow and can go out faster. We determine your audience once, on the first run. If you omit `rate_limit` or set it to `null`, the trigger uses the [send rate saved on the automation](/messaging/send/automations/api-triggered-automations/set-up/#default-send-rate), if there is one. A `rate_limit` in your request overrides the saved send rate. See [Limit the send rate](/messaging/send/automations/api-triggered-automations/set-up/#rate-limit).\n",
                 "required": [
                   "rate",
                   "period"
@@ -52399,7 +52398,7 @@
                   "object",
                   "null"
                 ],
-                "description": "Customer.io lets people enter the API-triggered automation at this fixed rate instead of all at the same time. For an automation with one message, this is the send rate. Later messages in a longer workflow follow your workflow and can go out faster. We determine your audience once, on the first run. The trigger counts toward your queue limit until everyone enters, the send expires, or you cancel it. If you omit `rate_limit` or set it to `null`, the trigger uses the [send rate saved on the automation](/messaging/send/automations/api-triggered-automations/set-up/#default-send-rate), if there is one. A `rate_limit` in your request overrides the saved send rate. See [Limit the send rate](/messaging/send/automations/api-triggered-automations/set-up/#rate-limit).\n",
+                "description": "Customer.io lets people enter the API-triggered automation at this fixed rate instead of all at the same time. For an automation with one message, this is the send rate. Later messages in a longer workflow follow your workflow and can go out faster. We determine your audience once, on the first run. If you omit `rate_limit` or set it to `null`, the trigger uses the [send rate saved on the automation](/messaging/send/automations/api-triggered-automations/set-up/#default-send-rate), if there is one. A `rate_limit` in your request overrides the saved send rate. See [Limit the send rate](/messaging/send/automations/api-triggered-automations/set-up/#rate-limit).\n",
                 "required": [
                   "rate",
                   "period"
@@ -53025,7 +53024,7 @@
               {
                 "title": "Trigger Name (string)",
                 "type": "string",
-                "description": "The name of trigger for the transactional message you want to send; you set the trigger name in the *Configure Settings* step when setting up your message. This is case insensitive.",
+                "description": "The name of trigger for the transactional message you want to send; you set the trigger name in the *Settings* step when setting up your message. This is case insensitive.",
                 "example": "pwdreset"
               }
             ]
@@ -53770,7 +53769,7 @@
               {
                 "title": "Trigger Name (string)",
                 "type": "string",
-                "description": "The name of trigger for the transactional message you want to send; you set the trigger name in the *Configure Settings* step when setting up your message. This is case insensitive.",
+                "description": "The name of trigger for the transactional message you want to send; you set the trigger name in the *Settings* step when setting up your message. This is case insensitive.",
                 "example": "booking_confirmed"
               }
             ]
@@ -53992,7 +53991,7 @@
               {
                 "title": "Trigger Name (string)",
                 "type": "string",
-                "description": "The name of trigger for the transactional message you want to send; you set the trigger name in the *Configure Settings* step when setting up your message. This is case insensitive.",
+                "description": "The name of trigger for the transactional message you want to send; you set the trigger name in the *Settings* step when setting up your message. This is case insensitive.",
                 "example": "order_shipped"
               }
             ]
@@ -54110,7 +54109,7 @@
               {
                 "title": "Trigger Name (string)",
                 "type": "string",
-                "description": "The name of trigger for the transactional message you want to send; you set the trigger name in the *Configure Settings* step when setting up your message. This is case insensitive.",
+                "description": "The name of trigger for the transactional message you want to send; you set the trigger name in the *Settings* step when setting up your message. This is case insensitive.",
                 "example": "order_confirmation"
               }
             ]
@@ -54370,7 +54369,7 @@
               {
                 "title": "Trigger Name (string)",
                 "type": "string",
-                "description": "The name of trigger for the transactional message you want to send. You set the trigger name in the **Configure Settings** step in the UI when setting up your message. This is case insensitive.",
+                "description": "The name of trigger for the transactional message you want to send. You set the trigger name in the *Settings* step in the UI when setting up your message. This is case insensitive.",
                 "example": "pwdreset"
               }
             ]
@@ -54459,7 +54458,7 @@
               {
                 "title": "Trigger Name (string)",
                 "type": "string",
-                "description": "The name of trigger for the transactional message you want to send; you set the trigger name in the *Configure Settings* step when setting up your message. This is case insensitive.",
+                "description": "The name of trigger for the transactional message you want to send; you set the trigger name in the *Settings* step when setting up your message. This is case insensitive.",
                 "example": "verification_code"
               }
             ]
@@ -54603,7 +54602,7 @@
               {
                 "title": "Trigger Name (string)",
                 "type": "string",
-                "description": "The name of trigger for the transactional message you want to send; you set the trigger name in the *Configure Settings* step when setting up your message. This is case insensitive.",
+                "description": "The name of trigger for the transactional message you want to send; you set the trigger name in the *Settings* step when setting up your message. This is case insensitive.",
                 "example": "verification_code"
               }
             ]
@@ -69685,7 +69684,7 @@
       "Tracking-API-Key": {
         "type": "http",
         "scheme": "basic",
-        "description": "Legacy Track credentials: your **Site ID** and **Track API key**, **Base-64 encoded** in the format `site_id:api_key`. For new integrations, use a private or public key as a bearer token instead.\n\nYou can find your Site ID and Track API key on the [API Credentials page](https://fly.customer.io/workspaces/last/settings/api_credentials). The **Legacy keys** table shows and copies a pair as one value, `site_id:key`: the Site ID is the part before the colon, and the API key is the part after it.\n"
+        "description": "Legacy Track credentials: your **Site ID** and **Track API key**, **Base-64 encoded** in the format `site_id:api_key`. For new integrations, use a private or public key as a bearer token instead.\n\nYou can find your Site ID and Track API key in the **Legacy keys** table on the [API Credentials page](https://fly.customer.io/workspaces/last/settings/api_credentials).\n"
       }
     }
   }
