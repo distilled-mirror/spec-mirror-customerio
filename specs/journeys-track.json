@@ -75,18 +75,14 @@
         "tags": [
           "trackRegion"
         ],
-        "security": [
-          {
-            "Track-Bearer-Auth": []
-          },
-          {
-            "Tracking-API-Key": []
-          }
-        ],
         "servers": [
           {
             "url": "https://track.customer.io",
             "description": "This endpoint is a part of the Track API."
+          },
+          {
+            "url": "https://track-eu.customer.io",
+            "description": "This endpoint is a part of the Track API. Either regional host returns your account's region."
           }
         ],
         "responses": {
@@ -131,7 +127,15 @@
           "403": {
             "description": "A public key (`pk_`) can't call this endpoint. Use a private key (`sk_`) or your legacy Site ID and Track API key."
           }
-        }
+        },
+        "security": [
+          {
+            "Track-Bearer-Auth": []
+          },
+          {
+            "Tracking-API-Key": []
+          }
+        ]
       }
     },
     "/api/v1/customers/{identifier}": {
@@ -174,20 +178,6 @@
           }
         ],
         "description": "Adds or updates a person.\n\nIf your request does _not_ include `cio_id` and the identifiers in the request body do not belong to a person, your request adds a person.\n\nIf a person already exists with the identifier in the request path, your request updates that person. If the identifier in the path does not belong to a person but you use an identifier in your request body that _does_ belong to a person, your request updates the person and assigns them the identifier in the path.\n\nIf the identifier in the path and request body belong to different people, your request may return `200 OK` but produce an *Attribute Update Failure* for the identifier in the payload.\n\nIf you want to update a person's identifiers after they are set, you must reference them using their `cio_id` in the format `cio_<cio_id_value>`—unless when updating an `email` with the [Allow updates to email using ID](/accounts/workspaces#update-email-with-id) setting enabled. You can get the `cio_id` value from the [App API](/integrations/api/app/tag/customers/). If your request includes a `cio_id`, we'll attempt to update that person, including any identifiers in the request. If the `cio_id` does not exist or belongs to a person who was deleted, we'll drop the request.\n\nFor workspaces using `email` as an identifier, `email` is case-insensitive. The addresses `person@example.com` and `PERSON@example.com` would represent the same person.\n\n**Tip**: If your workspace identifies people by both `email` and `id`, and you send an identify call with a new `id` but an `email` that already belongs to someone, we update the existing person rather than creating a new one. The existing person gets the new `id`. This is a common source of confusion during testing—if you're generating new IDs but reusing the same email address, you're updating one person repeatedly, not creating multiple people.\n",
-        "servers": [
-          {
-            "url": "https://track.customer.io",
-            "description": "This endpoint is a part of the Track API. Use a private or public key as a bearer token. Legacy Site ID and Track API key pairs also work with Basic authentication."
-          }
-        ],
-        "security": [
-          {
-            "Track-Bearer-Auth": []
-          },
-          {
-            "Tracking-API-Key": []
-          }
-        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -420,6 +410,24 @@
             "lang": "go",
             "source": "track := customerio.NewTrackClient(\"YOUR SITE ID\", \"YOUR API SECRET KEY\", customerio.WithRegion(customerio.RegionUS))\n\nif err := track.Identify(\"5\", map[string]interface{}{\n  \"email\": \"bob@example.com\",\n  \"created_at\": time.Now().Unix(),\n  \"first_name\": \"Bob\",\n  \"plan\": \"basic\",\n}); err != nil {\n  // do something with error\n}\n"
           }
+        ],
+        "servers": [
+          {
+            "url": "https://track.customer.io",
+            "description": "This endpoint is a part of the Track API. Use a private or public key as a bearer token. Legacy Site ID and Track API key pairs also work with Basic authentication."
+          },
+          {
+            "url": "https://track-eu.customer.io",
+            "description": "This endpoint is a part of the Track API. Use a private or public key as a bearer token. Legacy Site ID and Track API key pairs also work with Basic authentication. Use this server for accounts in our EU region."
+          }
+        ],
+        "security": [
+          {
+            "Track-Bearer-Auth": []
+          },
+          {
+            "Tracking-API-Key": []
+          }
         ]
       },
       "delete": {
@@ -460,20 +468,6 @@
         "tags": [
           "Track Customers"
         ],
-        "servers": [
-          {
-            "url": "https://track.customer.io",
-            "description": "This endpoint is a part of the Track API. Use a private or public key as a bearer token. Legacy Site ID and Track API key pairs also work with Basic authentication."
-          }
-        ],
-        "security": [
-          {
-            "Track-Bearer-Auth": []
-          },
-          {
-            "Tracking-API-Key": []
-          }
-        ],
         "responses": {
           "200": {
             "description": "A successful request returns an empty object response. Customer.io queues the deletion and returns a `200` response without checking whether the person exists, so you get the same response when no person matches the identifier."
@@ -505,6 +499,24 @@
             "label": "Go (SDK)",
             "lang": "go",
             "source": "track := customerio.NewTrackClient(\"YOUR SITE ID\", \"YOUR API SECRET KEY\", customerio.WithRegion(customerio.RegionUS))\n\n// Depending on your workspace settings, the id (5) may be an email address.\nif err := track.Delete(\"5\"); err != nil {\n  // do something with error\n}\n"
+          }
+        ],
+        "servers": [
+          {
+            "url": "https://track.customer.io",
+            "description": "This endpoint is a part of the Track API. Use a private or public key as a bearer token. Legacy Site ID and Track API key pairs also work with Basic authentication."
+          },
+          {
+            "url": "https://track-eu.customer.io",
+            "description": "This endpoint is a part of the Track API. Use a private or public key as a bearer token. Legacy Site ID and Track API key pairs also work with Basic authentication. Use this server for accounts in our EU region."
+          }
+        ],
+        "security": [
+          {
+            "Track-Bearer-Auth": []
+          },
+          {
+            "Tracking-API-Key": []
           }
         ]
       }
@@ -548,20 +560,6 @@
         "description": "Customers can have more than one device. Use this method to add or update a customer's iOS and Android devices, and browsers that subscribed to web push.",
         "tags": [
           "Track Devices"
-        ],
-        "servers": [
-          {
-            "url": "https://track.customer.io",
-            "description": "This endpoint is a part of the Track API. Use a private or public key as a bearer token. Legacy Site ID and Track API key pairs also work with Basic authentication."
-          }
-        ],
-        "security": [
-          {
-            "Track-Bearer-Auth": []
-          },
-          {
-            "Tracking-API-Key": []
-          }
         ],
         "requestBody": {
           "content": {
@@ -746,6 +744,24 @@
             "lang": "go",
             "source": "track := customerio.NewTrackClient(\"YOUR SITE ID\", \"YOUR API SECRET KEY\", customerio.WithRegion(customerio.RegionUS))\n\n// Depending on your workspace settings, the id (5) may be an email address.\nif err := track.AddDevice(\"5\", \"messaging token\", \"android\", map[string]interface{}{\n  \"last_used\": time.Now().Unix(),\n}) err != nil {\n  // do something with error\n}\n"
           }
+        ],
+        "servers": [
+          {
+            "url": "https://track.customer.io",
+            "description": "This endpoint is a part of the Track API. Use a private or public key as a bearer token. Legacy Site ID and Track API key pairs also work with Basic authentication."
+          },
+          {
+            "url": "https://track-eu.customer.io",
+            "description": "This endpoint is a part of the Track API. Use a private or public key as a bearer token. Legacy Site ID and Track API key pairs also work with Basic authentication. Use this server for accounts in our EU region."
+          }
+        ],
+        "security": [
+          {
+            "Track-Bearer-Auth": []
+          },
+          {
+            "Tracking-API-Key": []
+          }
         ]
       }
     },
@@ -797,20 +813,6 @@
         "description": "Remove a device from a customer profile. If you continue sending data about a device to Customer.io, you may inadvertently re-add the device to the customer profile.",
         "tags": [
           "Track Devices"
-        ],
-        "servers": [
-          {
-            "url": "https://track.customer.io",
-            "description": "This endpoint is a part of the Track API. Use a private or public key as a bearer token. Legacy Site ID and Track API key pairs also work with Basic authentication."
-          }
-        ],
-        "security": [
-          {
-            "Track-Bearer-Auth": []
-          },
-          {
-            "Tracking-API-Key": []
-          }
         ],
         "responses": {
           "200": {
@@ -866,6 +868,24 @@
             "lang": "go",
             "source": "track := customerio.NewTrackClient(\"YOUR SITE ID\", \"YOUR API SECRET KEY\", customerio.WithRegion(customerio.RegionUS))\n\n// Depending on your workspace settings, the id (5) may be an email address.\nif err := track.DeleteDevice(\"5\", \"messaging-token\"); err != nil {\n  // do something with error\n}\n"
           }
+        ],
+        "servers": [
+          {
+            "url": "https://track.customer.io",
+            "description": "This endpoint is a part of the Track API. Use a private or public key as a bearer token. Legacy Site ID and Track API key pairs also work with Basic authentication."
+          },
+          {
+            "url": "https://track-eu.customer.io",
+            "description": "This endpoint is a part of the Track API. Use a private or public key as a bearer token. Legacy Site ID and Track API key pairs also work with Basic authentication. Use this server for accounts in our EU region."
+          }
+        ],
+        "security": [
+          {
+            "Track-Bearer-Auth": []
+          },
+          {
+            "Tracking-API-Key": []
+          }
         ]
       }
     },
@@ -909,20 +929,6 @@
         "tags": [
           "Track Customers"
         ],
-        "servers": [
-          {
-            "url": "https://track.customer.io",
-            "description": "This endpoint is a part of the Track API. Use a private or public key as a bearer token. Legacy Site ID and Track API key pairs also work with Basic authentication."
-          }
-        ],
-        "security": [
-          {
-            "Track-Bearer-Auth": []
-          },
-          {
-            "Tracking-API-Key": []
-          }
-        ],
         "responses": {
           "200": {
             "description": "A successful request returns an empty object response."
@@ -949,6 +955,24 @@
             "label": "Python (SDK)",
             "lang": "python",
             "source": "from customerio import CustomerIO, Regions\ncio = CustomerIO(site_id, api_key, region=Regions.US)\n\n// Depending on your workspace settings, customer_id may be an email address.\ncio.suppress(customer_id=\"5\")\n"
+          }
+        ],
+        "servers": [
+          {
+            "url": "https://track.customer.io",
+            "description": "This endpoint is a part of the Track API. Use a private or public key as a bearer token. Legacy Site ID and Track API key pairs also work with Basic authentication."
+          },
+          {
+            "url": "https://track-eu.customer.io",
+            "description": "This endpoint is a part of the Track API. Use a private or public key as a bearer token. Legacy Site ID and Track API key pairs also work with Basic authentication. Use this server for accounts in our EU region."
+          }
+        ],
+        "security": [
+          {
+            "Track-Bearer-Auth": []
+          },
+          {
+            "Tracking-API-Key": []
           }
         ]
       }
@@ -993,20 +1017,6 @@
         "tags": [
           "Track Customers"
         ],
-        "servers": [
-          {
-            "url": "https://track.customer.io",
-            "description": "This endpoint is a part of the Track API. Use a private or public key as a bearer token. Legacy Site ID and Track API key pairs also work with Basic authentication."
-          }
-        ],
-        "security": [
-          {
-            "Track-Bearer-Auth": []
-          },
-          {
-            "Tracking-API-Key": []
-          }
-        ],
         "responses": {
           "200": {
             "description": "A successful request returns an empty object response."
@@ -1028,6 +1038,24 @@
             "label": "Python (SDK)",
             "lang": "python",
             "source": "from customerio import CustomerIO, Regions\ncio = CustomerIO(site_id, api_key, region=Regions.US)\n\n// Depending on your workspace settings, customer_id may be an email address.\ncio.unsuppress(customer_id=\"5\")\n"
+          }
+        ],
+        "servers": [
+          {
+            "url": "https://track.customer.io",
+            "description": "This endpoint is a part of the Track API. Use a private or public key as a bearer token. Legacy Site ID and Track API key pairs also work with Basic authentication."
+          },
+          {
+            "url": "https://track-eu.customer.io",
+            "description": "This endpoint is a part of the Track API. Use a private or public key as a bearer token. Legacy Site ID and Track API key pairs also work with Basic authentication. Use this server for accounts in our EU region."
+          }
+        ],
+        "security": [
+          {
+            "Track-Bearer-Auth": []
+          },
+          {
+            "Tracking-API-Key": []
           }
         ]
       }
@@ -1057,6 +1085,10 @@
           {
             "url": "https://track.customer.io",
             "description": "This endpoint is a part of the Track API. This endpoint does not require authorization."
+          },
+          {
+            "url": "https://track-eu.customer.io",
+            "description": "This endpoint is a part of the Track API. This endpoint does not require authorization. Use this server for accounts in our EU region."
           }
         ],
         "requestBody": {
@@ -1132,20 +1164,6 @@
         ],
         "summary": "Track a customer event",
         "description": "Send an event associated with a person, referenced by the identifier in the path. There are three defined event `type` values: `page`, `screen` and `event`. Page and screen events represent website page views and mobile app screen views respectively; the `name` for these event types is intended to be the page or screen a person visited or viewed. Any other event, is given the `event` type.\n\nWe automatically trim leading and trailing spaces from event names.\n\n**Reserved Properties**\n\nThere are a few important values which, if sent with the events that trigger automations, will override your automation settings:\n\n* `from_address`\n* `recipient`\n* `reply_to`\n\nWhen using the Javascript snippet to track events, you must call the Behavioral Tracking API call after identifying the customer or the event will not associate with the customer’s profile.\n",
-        "servers": [
-          {
-            "url": "https://track.customer.io",
-            "description": "This endpoint is a part of the Track API. Use a private or public key as a bearer token. Legacy Site ID and Track API key pairs also work with Basic authentication."
-          }
-        ],
-        "security": [
-          {
-            "Track-Bearer-Auth": []
-          },
-          {
-            "Tracking-API-Key": []
-          }
-        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -1383,6 +1401,24 @@
             "lang": "go",
             "source": "track := customerio.NewTrackClient(\"YOUR SITE ID\", \"YOUR API SECRET KEY\", customerio.WithRegion(customerio.RegionUS))\n\nif err := track.Track(\"5\", \"purchase\", map[string]interface{}{\n    \"type\": \"socks\",\n    \"price\": \"13.99\",\n}); err != nil {\n    // do something with error\n}\n"
           }
+        ],
+        "servers": [
+          {
+            "url": "https://track.customer.io",
+            "description": "This endpoint is a part of the Track API. Use a private or public key as a bearer token. Legacy Site ID and Track API key pairs also work with Basic authentication."
+          },
+          {
+            "url": "https://track-eu.customer.io",
+            "description": "This endpoint is a part of the Track API. Use a private or public key as a bearer token. Legacy Site ID and Track API key pairs also work with Basic authentication. Use this server for accounts in our EU region."
+          }
+        ],
+        "security": [
+          {
+            "Track-Bearer-Auth": []
+          },
+          {
+            "Tracking-API-Key": []
+          }
         ]
       }
     },
@@ -1395,20 +1431,6 @@
         "operationId": "trackAnonymous",
         "summary": "Track an anonymous event",
         "description": "An anonymous event represents a person you haven't identified yet. When you identify a person, you can set their `anonymous_id` attribute. If [event merging](https://fly.customer.io/workspaces/last/settings/merge_options) is turned on in your workspace, and the attribute matches the `anonymous_id` in one or more events that were logged within the last 30 days, we associate those events with the person. If you associate an event with a person within 72 hours of the timestamp on the event, you can trigger automations from the event.\n\nThere are three possible event `type` values: `page`, `screen` and `event`. Page and screen events represent website page views and mobile app screen views respectively; the `name` for these event types is intended to be the page or screen a person visited or viewed. Any other event, is given the `event` type.\n\n**Note**: Avoid using names with leading or trailing spaces, because you can't reference event names with leading or trailing spaces in automations, etc. In workspaces created after September 21, 2021, we trim leading and trailing spaces from event names automatically to fix this issue.\n",
-        "servers": [
-          {
-            "url": "https://track.customer.io",
-            "description": "This endpoint is a part of the Track API. Use a private or public key as a bearer token. Legacy Site ID and Track API key pairs also work with Basic authentication."
-          }
-        ],
-        "security": [
-          {
-            "Track-Bearer-Auth": []
-          },
-          {
-            "Tracking-API-Key": []
-          }
-        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -1650,6 +1672,24 @@
             "lang": "go",
             "source": "track := customerio.NewTrackClient(\"YOUR SITE ID\", \"YOUR API SECRET KEY\", customerio.WithRegion(customerio.RegionUS))\n\nif err := track.TrackAnonymous(anonymous_id, \"new_app\", map[string]interface{}{\n  \"first_name\": \"Alex\",\n  \"source\": \"OldApp\",\n}); err != nil {\n  // do something with error\n}\n"
           }
+        ],
+        "servers": [
+          {
+            "url": "https://track.customer.io",
+            "description": "This endpoint is a part of the Track API. Use a private or public key as a bearer token. Legacy Site ID and Track API key pairs also work with Basic authentication."
+          },
+          {
+            "url": "https://track-eu.customer.io",
+            "description": "This endpoint is a part of the Track API. Use a private or public key as a bearer token. Legacy Site ID and Track API key pairs also work with Basic authentication. Use this server for accounts in our EU region."
+          }
+        ],
+        "security": [
+          {
+            "Track-Bearer-Auth": []
+          },
+          {
+            "Tracking-API-Key": []
+          }
         ]
       }
     },
@@ -1673,20 +1713,6 @@
           }
         ],
         "description": "Submit a form response. If Customer.io does not recognize the `form_id` we create a new form connection (found on the *Connections* tab of the *Integrations* page). Form submissions with the same ID are treated as submissions from the same form.\n\nThe `data` object _must_ contain at least one of `id` or `email` (depending on the identifiers supported in your workspace)—or a field that is mapped to one of these identifiers—to identify the form respondent. If the person who submitted the form does not already exist, we create them (like an [identify](/integrations/api/track/identify/) request).\n\nAdditional keys in the `data` object represent form fields and values from the form that a person submitted. By default, we map form fields in your request directly to attributes, e.g. if you have a form field called `first_name`, we map that field to the `first_name` attribute.\n\n**NOTES**: \n  * You cannot disable fields that you send to this API. If you send a field (as `data`) to this API, we'll include it in the form submission.\n  * Customer.io updates every mapped attribute on every submission. If your request leaves out a mapped field, or sends it as an empty string, Customer.io removes that attribute from the person's profile.\n  * If an identifier in your form is called something like `email_address` rather than `email` in your initial request, you'll receive a `400`, but we'll still add your form on the *Connections* tab of the *Integrations* page. You can then re-map your `email_address` field to `email`, and your form will begin working normally.\n  * Customer.io reserves `form_id`, `form_name`, `form_type`, `form_url`, and `form_url_param` keys. If your request includes these keys, Customer.io ignores them.\n",
-        "servers": [
-          {
-            "url": "https://track.customer.io",
-            "description": "This endpoint is a part of the Track API. Use a private or public key as a bearer token. Legacy Site ID and Track API key pairs also work with Basic authentication."
-          }
-        ],
-        "security": [
-          {
-            "Track-Bearer-Auth": []
-          },
-          {
-            "Tracking-API-Key": []
-          }
-        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -1800,6 +1826,24 @@
             "description": "A public key (`pk_`) can't call this endpoint. Use a private key (`sk_`) or your legacy Site ID and Track API key."
           }
         },
+        "servers": [
+          {
+            "url": "https://track.customer.io",
+            "description": "This endpoint is a part of the Track API. Use a private or public key as a bearer token. Legacy Site ID and Track API key pairs also work with Basic authentication."
+          },
+          {
+            "url": "https://track-eu.customer.io",
+            "description": "This endpoint is a part of the Track API. Use a private or public key as a bearer token. Legacy Site ID and Track API key pairs also work with Basic authentication. Use this server for accounts in our EU region."
+          }
+        ],
+        "security": [
+          {
+            "Track-Bearer-Auth": []
+          },
+          {
+            "Tracking-API-Key": []
+          }
+        ],
         "x-codeSamples": [
           {
             "lang": "json",
@@ -1818,20 +1862,6 @@
         ],
         "summary": "Merge duplicate people",
         "description": "Merge two customer profiles together. The payload contains `primary` and `secondary` profile objects. The primary profile remains after the merge and the secondary is deleted. This operation is _not_ reversible. \n\nThe primary profile must already exist in Customer.io for the merge operation to work. If the primary profile doesn't exist, your request won't do anything. \n\nIf you perform requests concurrently or in rapid succession, you could create a race condition where the primary profile doesn't exist yet. For example, if you identify a person and send a request to this endpoint immediately, the primary profile might not exist when we process your merge request.\n\nThe following information is merged into the primary profile from the secondary profile:\n* Attributes that are not set, or are empty, on the primary.\n* The most recent 30-days of event history. Events merged from the secondary person cannot trigger automations.\n* Manual segments that the primary person did not already belong to.\n* Message delivery history. \n* Automation journeys that the primary person has not entered. If the secondary person has started a journey that the primary person has not, the primary person continues on that automation journey after the merge. If the secondary person has completed journeys that the primary person has not, the primary person gains these historical journeys after the merge. This may be important for determining entry (or re-entry) criteria for subsequent automations, segments, etc.\n",
-        "servers": [
-          {
-            "url": "https://track.customer.io",
-            "description": "This endpoint is a part of the Track API. Use a private or public key as a bearer token. Legacy Site ID and Track API key pairs also work with Basic authentication."
-          }
-        ],
-        "security": [
-          {
-            "Track-Bearer-Auth": []
-          },
-          {
-            "Tracking-API-Key": []
-          }
-        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -1977,6 +2007,24 @@
             "description": "A public key (`pk_`) can't call this endpoint. Use a private key (`sk_`) or your legacy Site ID and Track API key."
           }
         },
+        "servers": [
+          {
+            "url": "https://track.customer.io",
+            "description": "This endpoint is a part of the Track API. Use a private or public key as a bearer token. Legacy Site ID and Track API key pairs also work with Basic authentication."
+          },
+          {
+            "url": "https://track-eu.customer.io",
+            "description": "This endpoint is a part of the Track API. Use a private or public key as a bearer token. Legacy Site ID and Track API key pairs also work with Basic authentication. Use this server for accounts in our EU region."
+          }
+        ],
+        "security": [
+          {
+            "Track-Bearer-Auth": []
+          },
+          {
+            "Tracking-API-Key": []
+          }
+        ],
         "x-codeSamples": [
           {
             "lang": "json",
@@ -1994,6 +2042,10 @@
           {
             "url": "https://track.customer.io",
             "description": "This endpoint is a part of the Track API. It does not require authentication."
+          },
+          {
+            "url": "https://track-eu.customer.io",
+            "description": "This endpoint is a part of the Track API. It does not require authentication. Use this server for accounts in our EU region."
           }
         ],
         "description": "This endpoint helps you report metrics from channels that aren't native to Customer.io or don't rely on our SDKs. When we deliver a message, we include a CIO-Delivery-ID header. This is the `delivery_id` in the payload. You can use it as a UTL and you can pass it as a UTM parameter in links, etc to track metrics when people click, convert, etc.\n",
@@ -2275,6 +2327,10 @@
           {
             "url": "https://track.customer.io",
             "description": "This endpoint is a part of the Track API. It does not require authentication."
+          },
+          {
+            "url": "https://track-eu.customer.io",
+            "description": "This endpoint is a part of the Track API. It does not require authentication. Use this server for accounts in our EU region."
           }
         ],
         "description": "While this endpoint still works, you should take advantage of our [universal metrics endpoint](/integrations/api/track/metrics/). It supports channels besides push and lets you provide additional information with some metrics.\n\nUse this endpoint to report device-side push metrics—opened, converted, and delivered—back to Customer.io, so you can track the effectiveness of your push notifications. Customer.io has no way of knowing about these metrics, or associating metrics with a specific message, unless you report them back to us.\n\nWhen Customer.io delivers a push notification, we include `CIO-Delivery-ID` and `CIO-Delivery-Token` parameters. Reference these in your payload as the `delivery_id` and `device_id` respectively with the type of device-side `event` metric that you want to associate with your push notification and the person represented by the `device_id`. \n",
@@ -2370,20 +2426,6 @@
         "operationId": "add_to_segment",
         "summary": "Add people to a manual segment",
         "description": "Add people to a manual segment by ID. You are limited to 1000 customer IDs per request.\n\nThis endpoint lets you add people to manual segments, but a segment must exist before you can add people to it. You can create and find manual segments using the [App API](/integrations/api/app/createmansegment/).\n\nWhen you call this API, you can pass an `id_type` query parameter to set the type of identifier you want to use: `id`, `email`, `cio_id`, or `phone`. If you don't pass this parameter, it defaults to `id`. The request body always uses `ids`, whichever type you choose, and every value in `ids` must be of that type.\n\nThis endpoint doesn't check that the people in `ids` exist before it returns a response, and it doesn't create new profiles.\n\nYour workspace must support [`email` or `phone` as identifiers](/accounts/workspaces/overview/#migrate-workspace) to support these values. These are on by default in new workspaces.\n\n**NOTE**: You cannot add people to data-driven segments using the API. See [our documentation on segments](/journeys/segmentation/segments) for more information about segments.\n",
-        "servers": [
-          {
-            "url": "https://track.customer.io",
-            "description": "This endpoint is a part of the Track API. Use a private or public key as a bearer token. Legacy Site ID and Track API key pairs also work with Basic authentication."
-          }
-        ],
-        "security": [
-          {
-            "Track-Bearer-Auth": []
-          },
-          {
-            "Tracking-API-Key": []
-          }
-        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -2451,6 +2493,24 @@
             "description": "A public key (`pk_`) can't call this endpoint. Use a private key (`sk_`) or your legacy Site ID and Track API key."
           }
         },
+        "servers": [
+          {
+            "url": "https://track.customer.io",
+            "description": "This endpoint is a part of the Track API. Use a private or public key as a bearer token. Legacy Site ID and Track API key pairs also work with Basic authentication."
+          },
+          {
+            "url": "https://track-eu.customer.io",
+            "description": "This endpoint is a part of the Track API. Use a private or public key as a bearer token. Legacy Site ID and Track API key pairs also work with Basic authentication. Use this server for accounts in our EU region."
+          }
+        ],
+        "security": [
+          {
+            "Track-Bearer-Auth": []
+          },
+          {
+            "Tracking-API-Key": []
+          }
+        ],
         "x-codeSamples": [
           {
             "lang": "json",
@@ -2497,20 +2557,6 @@
         "operationId": "remove_from_segment",
         "summary": "Remove people from a manual segment",
         "description": "You can remove users from a manual segment by ID. You are limited to 1000 customer IDs per request.\n\nWhen you call this API, you can pass an `id_type` query parameter to set the type of identifier you want to use: `id`, `email`, `cio_id`, or `phone`. If you don't pass this parameter, it defaults to `id`. The request body always uses `ids`, whichever type you choose, and every value in `ids` must be of that type.\n\nThis endpoint doesn't check that the people in `ids` exist before it returns a response, and it doesn't create new profiles.\n\nYour workspace must support [`email` or `phone` as identifiers](/accounts/workspaces/overview/#migrate-workspace) to support these values. These are on by default in new workspaces.\n\n**NOTE**: You cannot remove people from data-driven segments using the API. See [our documentation on segments](/journeys/segmentation/segments) for more information about segments.\n",
-        "servers": [
-          {
-            "url": "https://track.customer.io",
-            "description": "This endpoint is a part of the Track API. Use a private or public key as a bearer token. Legacy Site ID and Track API key pairs also work with Basic authentication."
-          }
-        ],
-        "security": [
-          {
-            "Track-Bearer-Auth": []
-          },
-          {
-            "Tracking-API-Key": []
-          }
-        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -2578,6 +2624,24 @@
             "description": "A public key (`pk_`) can't call this endpoint. Use a private key (`sk_`) or your legacy Site ID and Track API key."
           }
         },
+        "servers": [
+          {
+            "url": "https://track.customer.io",
+            "description": "This endpoint is a part of the Track API. Use a private or public key as a bearer token. Legacy Site ID and Track API key pairs also work with Basic authentication."
+          },
+          {
+            "url": "https://track-eu.customer.io",
+            "description": "This endpoint is a part of the Track API. Use a private or public key as a bearer token. Legacy Site ID and Track API key pairs also work with Basic authentication. Use this server for accounts in our EU region."
+          }
+        ],
+        "security": [
+          {
+            "Track-Bearer-Auth": []
+          },
+          {
+            "Tracking-API-Key": []
+          }
+        ],
         "x-codeSamples": [
           {
             "lang": "json",
@@ -2596,20 +2660,6 @@
         ],
         "summary": "Make a single request",
         "description": "This endpoint lets you create, update, or delete a single person or object—including managing relationships between objects and people. \n\nAn \"object\" is any kind of non-person entity that you want to associate with one or more people—like a company, an educational course that people signed up for, a product, etc. \n\nYour request must be smaller than 32kb. \n",
-        "servers": [
-          {
-            "url": "https://track.customer.io",
-            "description": "This endpoint is a part of the Track API. Use a private or public key as a bearer token. Legacy Site ID and Track API key pairs also work with Basic authentication."
-          }
-        ],
-        "security": [
-          {
-            "Track-Bearer-Auth": []
-          },
-          {
-            "Tracking-API-Key": []
-          }
-        ],
         "x-public-key-note": "A public key can't delete, suppress, unsuppress, or merge a person, or delete an object.",
         "requestBody": {
           "content": {
@@ -5099,6 +5149,24 @@
             "description": "Unauthorized request. Make sure that you provided the right credentials."
           }
         },
+        "servers": [
+          {
+            "url": "https://track.customer.io",
+            "description": "This endpoint is a part of the Track API. Use a private or public key as a bearer token. Legacy Site ID and Track API key pairs also work with Basic authentication."
+          },
+          {
+            "url": "https://track-eu.customer.io",
+            "description": "This endpoint is a part of the Track API. Use a private or public key as a bearer token. Legacy Site ID and Track API key pairs also work with Basic authentication. Use this server for accounts in our EU region."
+          }
+        ],
+        "security": [
+          {
+            "Track-Bearer-Auth": []
+          },
+          {
+            "Tracking-API-Key": []
+          }
+        ],
         "x-codeSamples": [
           {
             "lang": "json",
@@ -5117,20 +5185,6 @@
         ],
         "summary": "Send multiple requests",
         "description": "This endpoint lets you batch requests for different people and objects in a single request. Each object in your array represents an individual \"entity\" operation—it represents a change for a person, an object, or a delivery. \n\nYou can mix types in this request; you are not limited to a batch containing only objects or only people. An \"object\" is a non-person entity that you want to associate with one or more people—like a company, an educational course that people enroll in, etc.\n\nYour batch request must be smaller than 500kb. Each of the requests within the batch must also be 32kb or smaller.\n\nFor low-importance person identifies, like an attribute backfill, set `bulk` to `true` on each person identify in the batch. Customer.io processes those identifies at a lower priority than your other requests. You can mix bulk and regular requests in one batch.\n",
-        "servers": [
-          {
-            "url": "https://track.customer.io",
-            "description": "This endpoint is a part of the Track API. Use a private or public key as a bearer token. Legacy Site ID and Track API key pairs also work with Basic authentication."
-          }
-        ],
-        "security": [
-          {
-            "Track-Bearer-Auth": []
-          },
-          {
-            "Tracking-API-Key": []
-          }
-        ],
         "x-public-key-note": "A public key can't delete, suppress, unsuppress, or merge a person, or delete an object.",
         "requestBody": {
           "content": {
@@ -7690,6 +7744,24 @@
             "description": "Unauthorized request. Make sure that you provided the right credentials."
           }
         },
+        "servers": [
+          {
+            "url": "https://track.customer.io",
+            "description": "This endpoint is a part of the Track API. Use a private or public key as a bearer token. Legacy Site ID and Track API key pairs also work with Basic authentication."
+          },
+          {
+            "url": "https://track-eu.customer.io",
+            "description": "This endpoint is a part of the Track API. Use a private or public key as a bearer token. Legacy Site ID and Track API key pairs also work with Basic authentication. Use this server for accounts in our EU region."
+          }
+        ],
+        "security": [
+          {
+            "Track-Bearer-Auth": []
+          },
+          {
+            "Tracking-API-Key": []
+          }
+        ],
         "x-codeSamples": [
           {
             "lang": "json",
@@ -7706,7 +7778,7 @@
         "name": "X-Workspace-Id",
         "in": "header",
         "required": false,
-        "description": "The ID of the workspace the request acts in. Send it when you authenticate with a service account token, because a token can reach more than one workspace. You don't need it with a private key or a legacy App API key, which belongs to one workspace.\n",
+        "description": "The ID of the workspace the request acts in. Send it when you authenticate with a service account token, because a token can reach more than one workspace. You don't need it with a private key or a legacy App API key, which belongs to one workspace. [Find your workspace ID](/integrations/api/authentication/#workspace-id).\n",
         "schema": {
           "type": "integer",
           "example": 100
