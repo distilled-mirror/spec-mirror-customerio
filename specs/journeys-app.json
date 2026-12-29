@@ -22530,7 +22530,7 @@
       "post": {
         "summary": "Start a live notification",
         "operationId": "startLiveNotification",
-        "description": "Start a live notification for a profile. Customer.io mints an `instance_id` for the new activity and returns it. You'll use this ID to update, end, or check the status of the activity.\n\n[On iOS](/integrations/sdk/ios/live-activities/set-up/#step-5-start-an-activity), this delivers a push-to-start event through APNs, so the person's device must have a registered push-to-start token for the `notification_type` (the SDK registers one automatically when your app registers the activity type). Push-to-start requires iOS 17.2 or later. iOS starts also require a `push_payload.alert` with a title and body.\n\n[On Android](/integrations/sdk/android/live-notifications/set-up/#step-4-start-a-notification), this delivers an FCM data message, which the SDK renders without your app being open.\n",
+        "description": "Start a live notification for a profile. The response returns the activity's `instance_id`. You'll use this ID to update, end, or check the status of the activity.\n\nIf you don't send an `instance_id`, Customer.io generates one. When you send your own, you can safely repeat a request that you didn't get a response to, because Customer.io doesn't start a second activity for the same `instance_id`.\n\nTo start activities for a lot of people at once, use the [batch endpoint](/integrations/api/app/batchlivenotifications/).\n\n[On iOS](/integrations/sdk/ios/live-activities/set-up/#step-5-start-an-activity), this delivers a push-to-start event through APNs, so the person's device must have a registered push-to-start token for the `notification_type` (the SDK registers one automatically when your app registers the activity type). Push-to-start requires iOS 17.2 or later. iOS starts also require a `push_payload.alert` with a title and body.\n\n[On Android](/integrations/sdk/android/live-notifications/set-up/#step-4-start-a-notification), this delivers an FCM data message, which the SDK renders without your app being open.\n",
         "tags": [
           "Live Notifications"
         ],
@@ -22538,6 +22538,7 @@
           "content": {
             "application/json": {
               "schema": {
+                "x-scalar-ignore": true,
                 "type": "object",
                 "required": [
                   "identifiers",
@@ -22662,8 +22663,12 @@
                   },
                   "identifiers": {
                     "type": "object",
-                    "description": "Identifies the profile you want to start the activity for. You must provide exactly one of `id`, `email`, `phone`, or `internal` (our internal identifier, `cio_` followed by an alphanumeric string). You cannot target anonymous profiles.",
+                    "description": "Identifies the profile you want to start the activity for. You must provide exactly one of `id`, `email`, `phone`, or `cio_id`. You cannot target anonymous profiles.",
                     "properties": {
+                      "cio_id": {
+                        "type": "string",
+                        "description": "The unique identifier that Customer.io sets for the profile, like `03000001`. Don't add the `cio_` prefix that other endpoints use. This field used to be called `internal`, and that name still works."
+                      },
                       "email": {
                         "type": "string",
                         "description": "The profile's email address."
@@ -22672,13 +22677,9 @@
                         "type": "string",
                         "description": "The profile's `id` attribute."
                       },
-                      "internal": {
-                        "type": "string",
-                        "description": "Our internal identifier for the profile, prefixed with `cio_`."
-                      },
                       "phone": {
                         "type": "string",
-                        "description": "The profile's phone number."
+                        "description": "The profile's phone number, in [E.164 format](https://en.wikipedia.org/wiki/E.164), like `+14155550123`. You can only use `phone` if it's enabled as an [identifier in your workspace](/accounts/workspaces/overview/#migrate-workspace)."
                       }
                     }
                   },
@@ -22701,6 +22702,12 @@
                   "expiration": {
                     "type": "integer",
                     "description": "A unix timestamp (in seconds) for when the activity should expire. Must be no more than 8 hours in the future—values outside the range between now and that 8-hour maximum are rejected with a `400`. If you omit it (or pass `0`), the activity expires 8 hours after it starts.\n"
+                  },
+                  "instance_id": {
+                    "type": "string",
+                    "minLength": 26,
+                    "maxLength": 26,
+                    "description": "Your own ID for the activity, a [ULID](https://github.com/ulid/spec) that you generated in the last 24 hours. Use a new one for each person and each activity. If you repeat a start with the same `instance_id`, Customer.io returns a `200` and doesn't start a second activity, even if the first start failed. If you leave out `instance_id`, Customer.io generates one."
                   },
                   "platform": {
                     "type": "string",
@@ -22738,13 +22745,37 @@
                     }
                   }
                 }
+              },
+              "examples": {
+                "Start a countdown": {
+                  "value": {
+                    "attributes": {
+                      "header": "Early access sale"
+                    },
+                    "content_state": {
+                      "title": "Doors open soon",
+                      "endTime": 1798390800
+                    },
+                    "identifiers": {
+                      "id": "1001"
+                    },
+                    "notification_type": "io.customer.livenotifications.countdowntimer",
+                    "instance_id": "01MAW0C09RMHKDDBZQZ06EXN6E",
+                    "push_payload": {
+                      "alert": {
+                        "body": "Watch the countdown to early access",
+                        "title": "You are on the list"
+                      }
+                    }
+                  }
+                }
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "The activity was queued. Returns the instance ID for the new activity.",
+            "description": "Customer.io queued the start, or you already sent a start with the same `instance_id`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -22752,7 +22783,7 @@
                   "properties": {
                     "instance_id": {
                       "type": "string",
-                      "description": "The unique identifier (ULID) for the new activity instance. Use it to update, end, or check the status of the activity."
+                      "description": "The activity's unique identifier (ULID), either the one you sent or the one Customer.io generated. Use it to update, end, or check the status of the activity."
                     }
                   }
                 }
@@ -22760,10 +22791,98 @@
             }
           },
           "400": {
-            "description": "The request was malformed—a missing required field, an invalid platform, more or fewer than one identifier, or a missing iOS alert."
+            "description": "The request was malformed—a missing `notification_type`, an invalid platform, more or fewer than one identifier, a `phone` that isn't in E.164 format or isn't an identifier in your workspace, a missing iOS alert, or an `instance_id` that isn't a recent ULID."
+          },
+          "403": {
+            "description": "Your plan doesn't include live notifications."
           },
           "404": {
-            "description": "Live notifications aren't enabled for this workspace."
+            "description": "Customer.io can't find a profile with the identifier you sent."
+          },
+          "409": {
+            "description": "You already used this `instance_id` to start an activity for another person or another `notification_type`. If Customer.io hasn't processed that start yet, you get a `200` instead and it doesn't send anything."
+          },
+          "422": {
+            "description": "`attributes` or `content_state` is missing, or doesn't match the built-in template for the `notification_type`."
+          },
+          "429": {
+            "description": "Your request is over the 10-per-second limit. `Retry-After` tells you how many seconds you must wait before you send the next request.",
+            "headers": {
+              "Retry-After": {
+                "description": "How many seconds you must wait before you send another request. Customer.io sets this header when you're over an endpoint's request-rate limit. Customer.io doesn't set it when you reach a daily quota.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "example": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "x-scalar-ignore": true,
+                  "type": "object",
+                  "description": "An array/list of failures where each entry is a separate failure reason.",
+                  "required": [
+                    "errors"
+                  ],
+                  "properties": {
+                    "errors": {
+                      "type": "array",
+                      "description": "One entry for each reason the request failed.",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "detail",
+                          "status"
+                        ],
+                        "properties": {
+                          "detail": {
+                            "type": "string",
+                            "description": "What went wrong, in plain text. Most messages end with a support reference you can use if you need to contact support.",
+                            "example": "bad request (reference a1b2c3)"
+                          },
+                          "status": {
+                            "type": "string",
+                            "description": "The HTTP status code as a string.",
+                            "example": "400"
+                          },
+                          "code": {
+                            "type": "string",
+                            "description": "A stable identifier for the failure, on the errors that carry one. Use this rather than the text in `detail` if you need to identify the error programmatically.",
+                            "example": "invalid_credentials"
+                          },
+                          "meta": {
+                            "type": "object",
+                            "additionalProperties": true,
+                            "description": "Extra context (if available)."
+                          },
+                          "source": {
+                            "type": "object",
+                            "description": "The part of the request that the error refers to.",
+                            "properties": {
+                              "pointer": {
+                                "type": "string",
+                                "description": "A JSON pointer to the part of the request body that the error refers to.",
+                                "example": "/data/attributes/email"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "errors": [
+                    {
+                      "detail": "rate limited to 10 requests per 1s (reference a1b2c3)",
+                      "status": "429"
+                    }
+                  ]
+                }
+              }
+            }
           }
         },
         "security": [
@@ -22790,7 +22909,7 @@
           {
             "lang": "json",
             "label": "JSON",
-            "source": "{\n  \"attributes\": {\n    \"additionalProperty\": \"anything\"\n  },\n  \"content_state\": {\n    \"additionalProperty\": \"anything\"\n  },\n  \"identifiers\": {\n    \"email\": \"\",\n    \"id\": \"\",\n    \"internal\": \"\",\n    \"phone\": \"\"\n  },\n  \"notification_type\": \"\",\n  \"app_identifier\": \"\",\n  \"deep_link\": \"\",\n  \"device_id\": \"\",\n  \"expiration\": 1,\n  \"platform\": \"ios\",\n  \"push_payload\": {\n    \"alert\": {\n      \"body\": \"\",\n      \"title\": \"\",\n      \"sound\": \"\"\n    }\n  }\n}"
+            "source": "{\n  \"attributes\": {\n    \"header\": \"Early access sale\"\n  },\n  \"content_state\": {\n    \"title\": \"Doors open soon\",\n    \"endTime\": 1798390800\n  },\n  \"identifiers\": {\n    \"id\": \"1001\"\n  },\n  \"notification_type\": \"io.customer.livenotifications.countdowntimer\",\n  \"instance_id\": \"01MAW0C09RMHKDDBZQZ06EXN6E\",\n  \"push_payload\": {\n    \"alert\": {\n      \"body\": \"Watch the countdown to early access\",\n      \"title\": \"You are on the list\"\n    }\n  }\n}"
           }
         ]
       },
@@ -22810,7 +22929,7 @@
       "post": {
         "summary": "Update a live notification",
         "operationId": "updateLiveNotification",
-        "description": "Push a new content state to a running activity, referenced by its `instance_id`. The device re-renders the activity from the state you send.\n\nSend the **full** content state on every update, not just the fields that changed—the platforms don't support partial updates.\n\n`push_payload` is optional on updates, whether Customer.io delivers directly through APNs or relays through Firebase Cloud Messaging (FCM). If you include a `push_payload.alert`, it must contain both a `title` and a `body`.\n",
+        "description": "Push a new content state to a running activity, referenced by its `instance_id`. The device re-renders the activity from the state you send.\n\nOn iPhone, Customer.io often can't update activities that your server starts. The person may have to allow live notifications from your app first. See [update live notifications on iPhone](/messaging/channels/live-notifications/batch/#iphone).\n\nSend the **full** content state on every update, not just the fields that changed—the platforms don't support partial updates.\n\n`push_payload` is optional on updates, whether Customer.io delivers directly through APNs or relays through Firebase Cloud Messaging (FCM). If you include a `push_payload.alert`, it must contain both a `title` and a `body`.\n",
         "tags": [
           "Live Notifications"
         ],
@@ -22818,6 +22937,7 @@
           "content": {
             "application/json": {
               "schema": {
+                "x-scalar-ignore": true,
                 "type": "object",
                 "required": [
                   "instance_id",
@@ -22936,6 +23056,20 @@
                     }
                   }
                 }
+              },
+              "examples": {
+                "Change the time": {
+                  "value": {
+                    "content_state": {
+                      "title": "Doors open 30 minutes late",
+                      "endTime": 1798392600
+                    },
+                    "instance_id": "01MAVVNNR8SDP5J51DVFR02BYR",
+                    "attributes": {
+                      "header": "Early access sale"
+                    }
+                  }
+                }
               }
             }
           }
@@ -22960,8 +23094,8 @@
           "400": {
             "description": "The request was malformed, `instance_id` isn't a valid ULID, or a `push_payload.alert` was missing a `title` or `body`."
           },
-          "404": {
-            "description": "Live notifications aren't enabled for this workspace."
+          "403": {
+            "description": "Your plan doesn't include live notifications."
           }
         },
         "security": [
@@ -22988,7 +23122,7 @@
           {
             "lang": "json",
             "label": "JSON",
-            "source": "{\n  \"content_state\": {\n    \"additionalProperty\": \"anything\"\n  },\n  \"instance_id\": \"\",\n  \"attributes\": {\n    \"additionalProperty\": \"anything\"\n  },\n  \"deep_link\": \"\",\n  \"push_payload\": {\n    \"alert\": {\n      \"body\": \"\",\n      \"title\": \"\",\n      \"sound\": \"\"\n    }\n  }\n}"
+            "source": "{\n  \"content_state\": {\n    \"title\": \"Doors open 30 minutes late\",\n    \"endTime\": 1798392600\n  },\n  \"instance_id\": \"01MAVVNNR8SDP5J51DVFR02BYR\",\n  \"attributes\": {\n    \"header\": \"Early access sale\"\n  }\n}"
           }
         ]
       },
@@ -23008,7 +23142,7 @@
       "post": {
         "summary": "End a live notification",
         "operationId": "endLiveNotification",
-        "description": "End a running activity, referenced by its `instance_id`. On iOS, the system dismisses the activity from the Lock Screen. On Android, the SDK normally renders the final content as a non-ongoing notification; it cancels the notification only when there's no final notification to render. You can include a final `content_state` to show before the activity ends.\n\n`push_payload` is optional on the end call, whether Customer.io delivers directly through APNs or relays through Firebase Cloud Messaging (FCM). If you include a `push_payload.alert`, it must contain both a `title` and a `body`.\n",
+        "description": "End a running activity, referenced by its `instance_id`. On iPhone, the final content can stay on the Lock Screen for up to 4 hours. Set `dismissal_date` to choose when iOS removes it. On Android, the SDK normally renders the final content as a non-ongoing notification; it cancels the notification only when there's no final notification to render. You can include a final `content_state` to show before the activity ends.\n\nOn iPhone, Customer.io often can't end activities that your server starts. The person may have to allow live notifications from your app first. See [update live notifications on iPhone](/messaging/channels/live-notifications/batch/#iphone).\n\n`push_payload` is optional on the end call, whether Customer.io delivers directly through APNs or relays through Firebase Cloud Messaging (FCM). If you include a `push_payload.alert`, it must contain both a `title` and a `body`.\n",
         "tags": [
           "Live Notifications"
         ],
@@ -23016,6 +23150,7 @@
           "content": {
             "application/json": {
               "schema": {
+                "x-scalar-ignore": true,
                 "type": "object",
                 "required": [
                   "instance_id"
@@ -23031,7 +23166,7 @@
                     "additionalProperties": true
                   },
                   "content_state": {
-                    "description": "The final content state to show before the activity ends. Defaults to the last state you sent. The content state's shape depends on the activity's `notification_type`. For iOS or a free form Android activity, pick the free form variant. For other Android notification types, pick the matching variant below.",
+                    "description": "The final content state to show when the activity ends. Send it with every end. If you leave it out, the activity still ends, but an iPhone can show the old content, a loading spinner, or an empty activity, and Android removes the activity. The content state's shape depends on the activity's `notification_type`. For iOS or a free form Android activity, pick the free form variant. For other Android notification types, pick the matching variant below.",
                     "anyOf": [
                       {
                         "x-scalar-ignore": true,
@@ -23104,6 +23239,11 @@
                     "type": "string",
                     "description": "A link to open when the person taps the activity."
                   },
+                  "dismissal_date": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "A unix timestamp (in seconds) for when iOS removes the ended activity from the Lock Screen, up to 4 hours in the future. Send `0` or a time in the past to remove it right away. If you leave it out, iOS decides when to remove it, and it can stay for up to 4 hours. Android ignores this field.\n"
+                  },
                   "push_payload": {
                     "type": "object",
                     "description": "The alert to accompany the end event. Optional whether Customer.io delivers directly through APNs or relays through Firebase Cloud Messaging (FCM). If you include an alert, provide both its `title` and `body`.",
@@ -23132,6 +23272,19 @@
                     }
                   }
                 }
+              },
+              "examples": {
+                "End the countdown": {
+                  "value": {
+                    "instance_id": "01MAVPV5DGYF3R190GMZZVBM88",
+                    "attributes": {
+                      "header": "Early access sale"
+                    },
+                    "content_state": {
+                      "title": "Doors are open"
+                    }
+                  }
+                }
               }
             }
           }
@@ -23154,10 +23307,10 @@
             }
           },
           "400": {
-            "description": "The request was malformed, `instance_id` isn't a valid ULID, or a `push_payload.alert` was missing a `title` or `body`."
+            "description": "The request was malformed, `instance_id` isn't a valid ULID, `dismissal_date` is negative or more than 4 hours in the future, or a `push_payload.alert` was missing a `title` or `body`."
           },
-          "404": {
-            "description": "Live notifications aren't enabled for this workspace."
+          "403": {
+            "description": "Your plan doesn't include live notifications."
           }
         },
         "security": [
@@ -23184,7 +23337,739 @@
           {
             "lang": "json",
             "label": "JSON",
-            "source": "{\n  \"instance_id\": \"\",\n  \"attributes\": {\n    \"additionalProperty\": \"anything\"\n  },\n  \"content_state\": {\n    \"additionalProperty\": \"anything\"\n  },\n  \"deep_link\": \"\",\n  \"push_payload\": {\n    \"alert\": {\n      \"body\": \"\",\n      \"title\": \"\",\n      \"sound\": \"\"\n    }\n  }\n}"
+            "source": "{\n  \"instance_id\": \"01MAVPV5DGYF3R190GMZZVBM88\",\n  \"attributes\": {\n    \"header\": \"Early access sale\"\n  },\n  \"content_state\": {\n    \"title\": \"Doors are open\"\n  }\n}"
+          }
+        ]
+      },
+      "servers": [
+        {
+          "url": "https://api.customer.io",
+          "description": "This API uses bearer authorization with a [service account token](/integrations/api/authentication/#service-account-tokens)."
+        },
+        {
+          "url": "https://api-eu.customer.io",
+          "description": "This API uses bearer authorization with a [service account token](/integrations/api/authentication/#service-account-tokens). Use this server for accounts in our EU region."
+        }
+      ]
+    },
+    "/v1/live_notifications/batch": {
+      "x-api": "app",
+      "post": {
+        "summary": "Start, update, and end live notifications in a batch",
+        "operationId": "batchLiveNotifications",
+        "description": "Batch requests aren't available to every account yet. We turn them on for your account when you ask for them. If the endpoint returns a `403`, [contact support](/support/) to request access.\n\nSend up to 250 starts, updates, and ends in one request, each with its own content. Each item in `operations` holds one operation and takes the same fields as the endpoint for that operation: [start](/integrations/api/app/startlivenotification/), [update](/integrations/api/app/updatelivenotification/), or [end](/integrations/api/app/endlivenotification/). The one difference is that you have to send your own `instance_id` with each start.\n\nCustomer.io checks each operation separately, and a rejected operation doesn't stop the others. A `200` response lists a result for every operation, so check each result's `status`.\n\n[Send live notifications in batches](/messaging/channels/live-notifications/batch/) explains how to generate IDs, what happens when you send a batch again, and how to fix rejected operations.\n",
+        "tags": [
+          "Live Notifications"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "operations"
+                ],
+                "properties": {
+                  "operations": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 250,
+                    "description": "The operations in the batch. Each item holds one `start`, one `update`, or one `end`.",
+                    "items": {
+                      "oneOf": [
+                        {
+                          "title": "Start",
+                          "type": "object",
+                          "required": [
+                            "start"
+                          ],
+                          "properties": {
+                            "start": {
+                              "properties": {
+                                "attributes": {
+                                  "minProperties": 1,
+                                  "description": "Static fields used to create the activity—an order number, a flight's origin and destination, or the teams in a match. On iOS they can't change after start. On Android, include the static fields your renderer needs on update and end calls too, because the SDK renders from a merged payload. The shape depends on your `notification_type`: pick the free form variant for iOS or a free form Android activity, or the matching bundled-template variant below. Template fields are documented for [iOS](/integrations/sdk/ios/live-activities/reference/#built-in-templates) and [Android](/integrations/sdk/android/live-notifications/reference/#built-in-templates).\n",
+                                  "anyOf": [
+                                    {
+                                      "x-scalar-ignore": true,
+                                      "title": "Free-form (iOS or Android custom type)",
+                                      "type": "object",
+                                      "description": "Your own static fields. On iOS, field names must match the `ActivityAttributes` type in your app. For Android custom types, fields pass through to your app's renderer as-is.",
+                                      "additionalProperties": true
+                                    },
+                                    {
+                                      "x-scalar-ignore": true,
+                                      "title": "Multi-step tracker",
+                                      "type": "object",
+                                      "description": "Static fields for a multi-step tracker template. `notification_type`: `io.customer.livenotifications.segments`.",
+                                      "required": [
+                                        "header"
+                                      ],
+                                      "properties": {
+                                        "header": {
+                                          "type": "string",
+                                          "description": "Top-row label"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "x-scalar-ignore": true,
+                                      "title": "Countdown timer",
+                                      "type": "object",
+                                      "description": "Static fields for the countdown timer template. `notification_type`: `io.customer.livenotifications.countdowntimer`.",
+                                      "required": [
+                                        "header"
+                                      ],
+                                      "properties": {
+                                        "header": {
+                                          "type": "string",
+                                          "description": "Top-row label of the notification."
+                                        }
+                                      }
+                                    }
+                                  ]
+                                },
+                                "content_state": {
+                                  "minProperties": 1,
+                                  "description": "The initial dynamic content for the activity—the status, score, or ETA the device renders. Send the complete state on every call; partial updates aren't supported. The shape depends on your `notification_type`: pick the free form variant for iOS or a free form Android activity, or the matching bundled-template variant below. Date fields are epoch seconds.\n",
+                                  "anyOf": [
+                                    {
+                                      "x-scalar-ignore": true,
+                                      "title": "Free-form (iOS or Android custom type)",
+                                      "type": "object",
+                                      "description": "Your own dynamic fields. On iOS, field names must match your `ContentState` type. For Android custom types, fields pass through to your app's renderer as-is. Date fields are epoch seconds.",
+                                      "additionalProperties": true
+                                    },
+                                    {
+                                      "x-scalar-ignore": true,
+                                      "title": "Multi-step tracker",
+                                      "type": "object",
+                                      "description": "Dynamic fields for the multi-step tracker template. `notification_type`: `io.customer.livenotifications.segments`.",
+                                      "required": [
+                                        "status",
+                                        "segmentsTotal",
+                                        "segmentsComplete"
+                                      ],
+                                      "properties": {
+                                        "segmentsComplete": {
+                                          "type": "integer",
+                                          "description": "How many segments are filled; the remainder render as incomplete. Values above segmentsTotal are capped at segmentsTotal."
+                                        },
+                                        "segmentsTotal": {
+                                          "type": "integer",
+                                          "minimum": 1,
+                                          "maximum": 20,
+                                          "description": "The total number of segments in the progress bar. Values above 20 are capped at 20."
+                                        },
+                                        "status": {
+                                          "type": "string",
+                                          "description": "Primary status line, like `Out for delivery`."
+                                        },
+                                        "substatus": {
+                                          "type": "string",
+                                          "description": "Secondary line under the status."
+                                        },
+                                        "trailingText": {
+                                          "type": "string",
+                                          "description": "Short text on the Dynamic Island trailing edge, e.g. \\\"5 min\\\". Keep it brief; the trailing region is narrow."
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "x-scalar-ignore": true,
+                                      "title": "Countdown timer",
+                                      "type": "object",
+                                      "description": "Dynamic fields for the countdown timer template. `notification_type`: `io.customer.livenotifications.countdowntimer`.",
+                                      "required": [
+                                        "title"
+                                      ],
+                                      "properties": {
+                                        "title": {
+                                          "type": "string",
+                                          "description": "Primary status line."
+                                        },
+                                        "endTime": {
+                                          "type": "integer",
+                                          "description": "Countdown target, in whole seconds since 1970 UTC. A time in the future renders a live countdown; omit it to render no timer. The countdown does not clear itself when it reaches zero — it rests at \\\"0:00\\\" until you send an update with a finished title and no endTime."
+                                        },
+                                        "statusMessage": {
+                                          "type": "string",
+                                          "description": "Secondary line under the title."
+                                        }
+                                      }
+                                    }
+                                  ]
+                                },
+                                "identifiers": {
+                                  "type": "object",
+                                  "description": "Identifies the profile you want to start the activity for. You must provide exactly one of `id`, `email`, `phone`, or `cio_id`. You cannot target anonymous profiles.",
+                                  "properties": {
+                                    "cio_id": {
+                                      "type": "string",
+                                      "description": "The unique identifier that Customer.io sets for the profile, like `03000001`. Don't add the `cio_` prefix that other endpoints use. This field used to be called `internal`, and that name still works."
+                                    },
+                                    "email": {
+                                      "type": "string",
+                                      "description": "The profile's email address."
+                                    },
+                                    "id": {
+                                      "type": "string",
+                                      "description": "The profile's `id` attribute."
+                                    },
+                                    "phone": {
+                                      "type": "string",
+                                      "description": "The profile's phone number, in [E.164 format](https://en.wikipedia.org/wiki/E.164), like `+14155550123`. You can only use `phone` if it's enabled as an [identifier in your workspace](/accounts/workspaces/overview/#migrate-workspace)."
+                                    }
+                                  }
+                                },
+                                "instance_id": {
+                                  "type": "string",
+                                  "minLength": 26,
+                                  "maxLength": 26,
+                                  "description": "Your own ID for the activity, a [ULID](https://github.com/ulid/spec) that you generated in the last 24 hours. Use a new one for each person and each activity. If you repeat a start with the same `instance_id`, Customer.io returns a `200` and doesn't start a second activity, even if the first start failed. If you leave out `instance_id`, Customer.io generates one."
+                                },
+                                "notification_type": {
+                                  "type": "string",
+                                  "description": "The reverse-DNS identifier of the activity type, like `io.customer.livenotifications.segments`. Must match a type your app registered with the SDK."
+                                },
+                                "app_identifier": {
+                                  "type": "string",
+                                  "description": "The identifier of the app to start the activity on—a bundle ID on iOS or a package name on Android. This only matters when your workspace has multiple apps: set it to target a device belonging to that app, or omit it to target the workspace's default app. Workspaces without multiple apps ignore this field. If you provide a value that doesn't match an app in your workspace, the request fails with a `400`.\n"
+                                },
+                                "deep_link": {
+                                  "type": "string",
+                                  "description": "A link to open when the person taps the activity."
+                                },
+                                "device_id": {
+                                  "type": "string",
+                                  "description": "The device token identifying the device to start the activity on."
+                                },
+                                "expiration": {
+                                  "type": "integer",
+                                  "description": "A unix timestamp (in seconds) for when the activity should expire. Must be no more than 8 hours in the future—values outside the range between now and that 8-hour maximum are rejected with a `400`. If you omit it (or pass `0`), the activity expires 8 hours after it starts.\n"
+                                },
+                                "platform": {
+                                  "type": "string",
+                                  "enum": [
+                                    "ios",
+                                    "android"
+                                  ],
+                                  "description": "The device platform."
+                                },
+                                "push_payload": {
+                                  "type": "object",
+                                  "description": "The alert shown when the activity starts. Required for iOS.",
+                                  "properties": {
+                                    "alert": {
+                                      "type": "object",
+                                      "required": [
+                                        "title",
+                                        "body"
+                                      ],
+                                      "properties": {
+                                        "body": {
+                                          "type": "string",
+                                          "description": "The alert body."
+                                        },
+                                        "title": {
+                                          "type": "string",
+                                          "description": "The alert title."
+                                        },
+                                        "sound": {
+                                          "type": "string",
+                                          "description": "The sound to play when the activity starts."
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "required": [
+                                "identifiers",
+                                "notification_type",
+                                "attributes",
+                                "content_state",
+                                "instance_id"
+                              ]
+                            }
+                          }
+                        },
+                        {
+                          "title": "Update",
+                          "type": "object",
+                          "required": [
+                            "update"
+                          ],
+                          "properties": {
+                            "update": {
+                              "x-scalar-ignore": true,
+                              "type": "object",
+                              "required": [
+                                "instance_id",
+                                "content_state"
+                              ],
+                              "properties": {
+                                "content_state": {
+                                  "minProperties": 1,
+                                  "description": "The complete new content state for the activity. The content state's shape depends on the activity's `notification_type`. For iOS or a free form Android activity, pick the free form variant. For other Android notification types, pick the matching variant below. Date fields are epoch seconds.",
+                                  "anyOf": [
+                                    {
+                                      "x-scalar-ignore": true,
+                                      "title": "Free-form (iOS or Android custom type)",
+                                      "type": "object",
+                                      "description": "Your own dynamic fields. On iOS, field names must match your `ContentState` type. For Android custom types, fields pass through to your app's renderer as-is. Date fields are epoch seconds.",
+                                      "additionalProperties": true
+                                    },
+                                    {
+                                      "x-scalar-ignore": true,
+                                      "title": "Multi-step tracker",
+                                      "type": "object",
+                                      "description": "Dynamic fields for the multi-step tracker template. `notification_type`: `io.customer.livenotifications.segments`.",
+                                      "required": [
+                                        "status",
+                                        "segmentsTotal",
+                                        "segmentsComplete"
+                                      ],
+                                      "properties": {
+                                        "segmentsComplete": {
+                                          "type": "integer",
+                                          "description": "How many segments are filled; the remainder render as incomplete. Values above segmentsTotal are capped at segmentsTotal."
+                                        },
+                                        "segmentsTotal": {
+                                          "type": "integer",
+                                          "minimum": 1,
+                                          "maximum": 20,
+                                          "description": "The total number of segments in the progress bar. Values above 20 are capped at 20."
+                                        },
+                                        "status": {
+                                          "type": "string",
+                                          "description": "Primary status line, like `Out for delivery`."
+                                        },
+                                        "substatus": {
+                                          "type": "string",
+                                          "description": "Secondary line under the status."
+                                        },
+                                        "trailingText": {
+                                          "type": "string",
+                                          "description": "Short text on the Dynamic Island trailing edge, e.g. \\\"5 min\\\". Keep it brief; the trailing region is narrow."
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "x-scalar-ignore": true,
+                                      "title": "Countdown timer",
+                                      "type": "object",
+                                      "description": "Dynamic fields for the countdown timer template. `notification_type`: `io.customer.livenotifications.countdowntimer`.",
+                                      "required": [
+                                        "title"
+                                      ],
+                                      "properties": {
+                                        "title": {
+                                          "type": "string",
+                                          "description": "Primary status line."
+                                        },
+                                        "endTime": {
+                                          "type": "integer",
+                                          "description": "Countdown target, in whole seconds since 1970 UTC. A time in the future renders a live countdown; omit it to render no timer. The countdown does not clear itself when it reaches zero — it rests at \\\"0:00\\\" until you send an update with a finished title and no endTime."
+                                        },
+                                        "statusMessage": {
+                                          "type": "string",
+                                          "description": "Secondary line under the title."
+                                        }
+                                      }
+                                    }
+                                  ]
+                                },
+                                "instance_id": {
+                                  "type": "string",
+                                  "description": "The activity's instance ID (ULID), returned when you started it."
+                                },
+                                "attributes": {
+                                  "type": "object",
+                                  "description": "Static activity fields, for renderers that need them alongside the content state. On iOS, attributes can't change after start.",
+                                  "additionalProperties": true
+                                },
+                                "deep_link": {
+                                  "type": "string",
+                                  "description": "A link to open when the person taps the activity."
+                                },
+                                "push_payload": {
+                                  "type": "object",
+                                  "description": "The alert to accompany the update. Optional whether Customer.io delivers directly through APNs or relays through Firebase Cloud Messaging (FCM). If you include an alert, provide both its `title` and `body`.",
+                                  "properties": {
+                                    "alert": {
+                                      "type": "object",
+                                      "required": [
+                                        "title",
+                                        "body"
+                                      ],
+                                      "properties": {
+                                        "body": {
+                                          "type": "string",
+                                          "description": "The alert body."
+                                        },
+                                        "title": {
+                                          "type": "string",
+                                          "description": "The alert title."
+                                        },
+                                        "sound": {
+                                          "type": "string",
+                                          "description": "The sound to play with the update."
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "title": "End",
+                          "type": "object",
+                          "required": [
+                            "end"
+                          ],
+                          "properties": {
+                            "end": {
+                              "x-scalar-ignore": true,
+                              "type": "object",
+                              "required": [
+                                "instance_id"
+                              ],
+                              "properties": {
+                                "instance_id": {
+                                  "type": "string",
+                                  "description": "The activity's instance ID (ULID), returned when you started it."
+                                },
+                                "attributes": {
+                                  "type": "object",
+                                  "description": "Static activity fields, for renderers that need them alongside the content state.",
+                                  "additionalProperties": true
+                                },
+                                "content_state": {
+                                  "description": "The final content state to show when the activity ends. Send it with every end. If you leave it out, the activity still ends, but an iPhone can show the old content, a loading spinner, or an empty activity, and Android removes the activity. The content state's shape depends on the activity's `notification_type`. For iOS or a free form Android activity, pick the free form variant. For other Android notification types, pick the matching variant below.",
+                                  "anyOf": [
+                                    {
+                                      "x-scalar-ignore": true,
+                                      "title": "Free-form (iOS or Android custom type)",
+                                      "type": "object",
+                                      "description": "Your own dynamic fields. On iOS, field names must match your `ContentState` type. For Android custom types, fields pass through to your app's renderer as-is. Date fields are epoch seconds.",
+                                      "additionalProperties": true
+                                    },
+                                    {
+                                      "x-scalar-ignore": true,
+                                      "title": "Multi-step tracker",
+                                      "type": "object",
+                                      "description": "Dynamic fields for the multi-step tracker template. `notification_type`: `io.customer.livenotifications.segments`.",
+                                      "required": [
+                                        "status",
+                                        "segmentsTotal",
+                                        "segmentsComplete"
+                                      ],
+                                      "properties": {
+                                        "segmentsComplete": {
+                                          "type": "integer",
+                                          "description": "How many segments are filled; the remainder render as incomplete. Values above segmentsTotal are capped at segmentsTotal."
+                                        },
+                                        "segmentsTotal": {
+                                          "type": "integer",
+                                          "minimum": 1,
+                                          "maximum": 20,
+                                          "description": "The total number of segments in the progress bar. Values above 20 are capped at 20."
+                                        },
+                                        "status": {
+                                          "type": "string",
+                                          "description": "Primary status line, like `Out for delivery`."
+                                        },
+                                        "substatus": {
+                                          "type": "string",
+                                          "description": "Secondary line under the status."
+                                        },
+                                        "trailingText": {
+                                          "type": "string",
+                                          "description": "Short text on the Dynamic Island trailing edge, e.g. \\\"5 min\\\". Keep it brief; the trailing region is narrow."
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "x-scalar-ignore": true,
+                                      "title": "Countdown timer",
+                                      "type": "object",
+                                      "description": "Dynamic fields for the countdown timer template. `notification_type`: `io.customer.livenotifications.countdowntimer`.",
+                                      "required": [
+                                        "title"
+                                      ],
+                                      "properties": {
+                                        "title": {
+                                          "type": "string",
+                                          "description": "Primary status line."
+                                        },
+                                        "endTime": {
+                                          "type": "integer",
+                                          "description": "Countdown target, in whole seconds since 1970 UTC. A time in the future renders a live countdown; omit it to render no timer. The countdown does not clear itself when it reaches zero — it rests at \\\"0:00\\\" until you send an update with a finished title and no endTime."
+                                        },
+                                        "statusMessage": {
+                                          "type": "string",
+                                          "description": "Secondary line under the title."
+                                        }
+                                      }
+                                    }
+                                  ]
+                                },
+                                "deep_link": {
+                                  "type": "string",
+                                  "description": "A link to open when the person taps the activity."
+                                },
+                                "dismissal_date": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "description": "A unix timestamp (in seconds) for when iOS removes the ended activity from the Lock Screen, up to 4 hours in the future. Send `0` or a time in the past to remove it right away. If you leave it out, iOS decides when to remove it, and it can stay for up to 4 hours. Android ignores this field.\n"
+                                },
+                                "push_payload": {
+                                  "type": "object",
+                                  "description": "The alert to accompany the end event. Optional whether Customer.io delivers directly through APNs or relays through Firebase Cloud Messaging (FCM). If you include an alert, provide both its `title` and `body`.",
+                                  "properties": {
+                                    "alert": {
+                                      "type": "object",
+                                      "required": [
+                                        "title",
+                                        "body"
+                                      ],
+                                      "properties": {
+                                        "body": {
+                                          "type": "string",
+                                          "description": "The alert body."
+                                        },
+                                        "title": {
+                                          "type": "string",
+                                          "description": "The alert title."
+                                        },
+                                        "sound": {
+                                          "type": "string",
+                                          "description": "The sound to play with the end event."
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              "examples": {
+                "Start, update, and end": {
+                  "value": {
+                    "operations": [
+                      {
+                        "start": {
+                          "attributes": {
+                            "header": "Early access sale"
+                          },
+                          "content_state": {
+                            "title": "Doors open soon",
+                            "endTime": 1798390800
+                          },
+                          "identifiers": {
+                            "id": "1001"
+                          },
+                          "instance_id": "01MAW0C09RMHKDDBZQZ06EXN6E",
+                          "notification_type": "io.customer.livenotifications.countdowntimer",
+                          "push_payload": {
+                            "alert": {
+                              "body": "Watch the countdown to early access",
+                              "title": "You are on the list"
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "update": {
+                          "content_state": {
+                            "title": "Doors open 30 minutes late",
+                            "endTime": 1798392600
+                          },
+                          "instance_id": "01MAVVNNR8SDP5J51DVFR02BYR",
+                          "attributes": {
+                            "header": "Early access sale"
+                          }
+                        }
+                      },
+                      {
+                        "end": {
+                          "instance_id": "01MAVPV5DGYF3R190GMZZVBM88",
+                          "attributes": {
+                            "header": "Early access sale"
+                          },
+                          "content_state": {
+                            "title": "Doors are open"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Customer.io checked every operation and queued the ones it accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "results"
+                  ],
+                  "properties": {
+                    "results": {
+                      "type": "array",
+                      "description": "A result for each operation, in the order you sent them.",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "status"
+                        ],
+                        "properties": {
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "accepted",
+                              "rejected"
+                            ],
+                            "description": "Whether Customer.io queued the operation. An `accepted` operation can still fail later, like when the person doesn't have a device that supports the activity. [Get the activity's status](/integrations/api/app/getlivenotification/) to see what happened."
+                          },
+                          "errors": {
+                            "type": "array",
+                            "description": "Why Customer.io rejected the operation. Customer.io only includes `errors` for rejected operations.",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "status",
+                                "detail"
+                              ],
+                              "properties": {
+                                "detail": {
+                                  "type": "string",
+                                  "description": "What went wrong, in plain text."
+                                },
+                                "status": {
+                                  "type": "string",
+                                  "enum": [
+                                    "400",
+                                    "404",
+                                    "409",
+                                    "422"
+                                  ],
+                                  "description": "The type of error, as an HTTP status code."
+                                },
+                                "source": {
+                                  "type": "object",
+                                  "description": "The field that caused the error. Customer.io only includes `source` for `422` errors.",
+                                  "properties": {
+                                    "pointer": {
+                                      "type": "string",
+                                      "description": "A JSON pointer that ends with the name of the field.",
+                                      "example": "/data/attributes/content_state.title"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "instance_id": {
+                            "type": "string",
+                            "description": "The `instance_id` you sent."
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "examples": {
+                  "One rejected operation": {
+                    "value": {
+                      "results": [
+                        {
+                          "status": "rejected",
+                          "errors": [
+                            {
+                              "detail": "person not found",
+                              "status": "404"
+                            }
+                          ],
+                          "instance_id": "01MAW0C09RMHKDDBZQZ06EXN6E"
+                        },
+                        {
+                          "status": "accepted",
+                          "instance_id": "01MAVVNNR8SDP5J51DVFR02BYR"
+                        },
+                        {
+                          "status": "accepted",
+                          "instance_id": "01MAVPV5DGYF3R190GMZZVBM88"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body isn't valid JSON, or `operations` isn't a list of 1 to 250 operations. Customer.io didn't queue any of the operations."
+          },
+          "403": {
+            "description": "Batch requests aren't turned on for your account, or your plan doesn't include live notifications."
+          },
+          "413": {
+            "description": "The request body is larger than 4 MB. Customer.io didn't queue any of the operations."
+          },
+          "429": {
+            "description": "You sent batches faster than the [batch limit](/messaging/channels/live-notifications/batch/#batch-limit) allows. Customer.io didn't queue any of the operations. Wait for the number of seconds in the `Retry-After` header, then send the batch again.",
+            "headers": {
+              "Retry-After": {
+                "description": "How many seconds you must wait before you send another request. Customer.io sets this header when you're over an endpoint's request-rate limit. Customer.io doesn't set it when you reach a daily quota.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "example": 1
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ServiceAccount-Session-Auth": []
+          },
+          {
+            "Bearer-Auth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Workspace-Id",
+            "in": "header",
+            "required": false,
+            "description": "The ID of the workspace the request acts in. Send it when you authenticate with a service account token, because a token can reach more than one workspace. You don't need it with a private key or a legacy App API key, which belongs to one workspace. [Find your workspace ID](/integrations/api/authentication/#workspace-id).\n",
+            "schema": {
+              "type": "integer",
+              "example": 100
+            }
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "json",
+            "label": "JSON",
+            "source": "{\n  \"operations\": [\n    {\n      \"start\": {\n        \"attributes\": {\n          \"header\": \"Early access sale\"\n        },\n        \"content_state\": {\n          \"title\": \"Doors open soon\",\n          \"endTime\": 1798390800\n        },\n        \"identifiers\": {\n          \"id\": \"1001\"\n        },\n        \"instance_id\": \"01MAW0C09RMHKDDBZQZ06EXN6E\",\n        \"notification_type\": \"io.customer.livenotifications.countdowntimer\",\n        \"push_payload\": {\n          \"alert\": {\n            \"body\": \"Watch the countdown to early access\",\n            \"title\": \"You are on the list\"\n          }\n        }\n      }\n    },\n    {\n      \"update\": {\n        \"content_state\": {\n          \"title\": \"Doors open 30 minutes late\",\n          \"endTime\": 1798392600\n        },\n        \"instance_id\": \"01MAVVNNR8SDP5J51DVFR02BYR\",\n        \"attributes\": {\n          \"header\": \"Early access sale\"\n        }\n      }\n    },\n    {\n      \"end\": {\n        \"instance_id\": \"01MAVPV5DGYF3R190GMZZVBM88\",\n        \"attributes\": {\n          \"header\": \"Early access sale\"\n        },\n        \"content_state\": {\n          \"title\": \"Doors are open\"\n        }\n      }\n    }\n  ]\n}"
           }
         ]
       },
@@ -23325,7 +24210,7 @@
             "description": "`instance_id` isn't a valid ULID."
           },
           "404": {
-            "description": "The activity wasn't found—a recently started one may not be processed yet—or live notifications aren't enabled for this workspace."
+            "description": "The activity wasn't found. A recently started one may not be processed yet."
           }
         },
         "security": [
@@ -168421,6 +169306,460 @@
               "user_id": {
                 "type": "integer",
                 "description": "The team member's ID."
+              }
+            }
+          }
+        }
+      },
+      "liveNotificationStart": {
+        "x-scalar-ignore": true,
+        "type": "object",
+        "required": [
+          "identifiers",
+          "notification_type",
+          "attributes",
+          "content_state"
+        ],
+        "properties": {
+          "attributes": {
+            "minProperties": 1,
+            "description": "Static fields used to create the activity—an order number, a flight's origin and destination, or the teams in a match. On iOS they can't change after start. On Android, include the static fields your renderer needs on update and end calls too, because the SDK renders from a merged payload. The shape depends on your `notification_type`: pick the free form variant for iOS or a free form Android activity, or the matching bundled-template variant below. Template fields are documented for [iOS](/integrations/sdk/ios/live-activities/reference/#built-in-templates) and [Android](/integrations/sdk/android/live-notifications/reference/#built-in-templates).\n",
+            "anyOf": [
+              {
+                "x-scalar-ignore": true,
+                "title": "Free-form (iOS or Android custom type)",
+                "type": "object",
+                "description": "Your own static fields. On iOS, field names must match the `ActivityAttributes` type in your app. For Android custom types, fields pass through to your app's renderer as-is.",
+                "additionalProperties": true
+              },
+              {
+                "x-scalar-ignore": true,
+                "title": "Multi-step tracker",
+                "type": "object",
+                "description": "Static fields for a multi-step tracker template. `notification_type`: `io.customer.livenotifications.segments`.",
+                "required": [
+                  "header"
+                ],
+                "properties": {
+                  "header": {
+                    "type": "string",
+                    "description": "Top-row label"
+                  }
+                }
+              },
+              {
+                "x-scalar-ignore": true,
+                "title": "Countdown timer",
+                "type": "object",
+                "description": "Static fields for the countdown timer template. `notification_type`: `io.customer.livenotifications.countdowntimer`.",
+                "required": [
+                  "header"
+                ],
+                "properties": {
+                  "header": {
+                    "type": "string",
+                    "description": "Top-row label of the notification."
+                  }
+                }
+              }
+            ]
+          },
+          "content_state": {
+            "minProperties": 1,
+            "description": "The initial dynamic content for the activity—the status, score, or ETA the device renders. Send the complete state on every call; partial updates aren't supported. The shape depends on your `notification_type`: pick the free form variant for iOS or a free form Android activity, or the matching bundled-template variant below. Date fields are epoch seconds.\n",
+            "anyOf": [
+              {
+                "x-scalar-ignore": true,
+                "title": "Free-form (iOS or Android custom type)",
+                "type": "object",
+                "description": "Your own dynamic fields. On iOS, field names must match your `ContentState` type. For Android custom types, fields pass through to your app's renderer as-is. Date fields are epoch seconds.",
+                "additionalProperties": true
+              },
+              {
+                "x-scalar-ignore": true,
+                "title": "Multi-step tracker",
+                "type": "object",
+                "description": "Dynamic fields for the multi-step tracker template. `notification_type`: `io.customer.livenotifications.segments`.",
+                "required": [
+                  "status",
+                  "segmentsTotal",
+                  "segmentsComplete"
+                ],
+                "properties": {
+                  "segmentsComplete": {
+                    "type": "integer",
+                    "description": "How many segments are filled; the remainder render as incomplete. Values above segmentsTotal are capped at segmentsTotal."
+                  },
+                  "segmentsTotal": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 20,
+                    "description": "The total number of segments in the progress bar. Values above 20 are capped at 20."
+                  },
+                  "status": {
+                    "type": "string",
+                    "description": "Primary status line, like `Out for delivery`."
+                  },
+                  "substatus": {
+                    "type": "string",
+                    "description": "Secondary line under the status."
+                  },
+                  "trailingText": {
+                    "type": "string",
+                    "description": "Short text on the Dynamic Island trailing edge, e.g. \\\"5 min\\\". Keep it brief; the trailing region is narrow."
+                  }
+                }
+              },
+              {
+                "x-scalar-ignore": true,
+                "title": "Countdown timer",
+                "type": "object",
+                "description": "Dynamic fields for the countdown timer template. `notification_type`: `io.customer.livenotifications.countdowntimer`.",
+                "required": [
+                  "title"
+                ],
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "description": "Primary status line."
+                  },
+                  "endTime": {
+                    "type": "integer",
+                    "description": "Countdown target, in whole seconds since 1970 UTC. A time in the future renders a live countdown; omit it to render no timer. The countdown does not clear itself when it reaches zero — it rests at \\\"0:00\\\" until you send an update with a finished title and no endTime."
+                  },
+                  "statusMessage": {
+                    "type": "string",
+                    "description": "Secondary line under the title."
+                  }
+                }
+              }
+            ]
+          },
+          "identifiers": {
+            "type": "object",
+            "description": "Identifies the profile you want to start the activity for. You must provide exactly one of `id`, `email`, `phone`, or `cio_id`. You cannot target anonymous profiles.",
+            "properties": {
+              "cio_id": {
+                "type": "string",
+                "description": "The unique identifier that Customer.io sets for the profile, like `03000001`. Don't add the `cio_` prefix that other endpoints use. This field used to be called `internal`, and that name still works."
+              },
+              "email": {
+                "type": "string",
+                "description": "The profile's email address."
+              },
+              "id": {
+                "type": "string",
+                "description": "The profile's `id` attribute."
+              },
+              "phone": {
+                "type": "string",
+                "description": "The profile's phone number, in [E.164 format](https://en.wikipedia.org/wiki/E.164), like `+14155550123`. You can only use `phone` if it's enabled as an [identifier in your workspace](/accounts/workspaces/overview/#migrate-workspace)."
+              }
+            }
+          },
+          "notification_type": {
+            "type": "string",
+            "description": "The reverse-DNS identifier of the activity type, like `io.customer.livenotifications.segments`. Must match a type your app registered with the SDK."
+          },
+          "app_identifier": {
+            "type": "string",
+            "description": "The identifier of the app to start the activity on—a bundle ID on iOS or a package name on Android. This only matters when your workspace has multiple apps: set it to target a device belonging to that app, or omit it to target the workspace's default app. Workspaces without multiple apps ignore this field. If you provide a value that doesn't match an app in your workspace, the request fails with a `400`.\n"
+          },
+          "deep_link": {
+            "type": "string",
+            "description": "A link to open when the person taps the activity."
+          },
+          "device_id": {
+            "type": "string",
+            "description": "The device token identifying the device to start the activity on."
+          },
+          "expiration": {
+            "type": "integer",
+            "description": "A unix timestamp (in seconds) for when the activity should expire. Must be no more than 8 hours in the future—values outside the range between now and that 8-hour maximum are rejected with a `400`. If you omit it (or pass `0`), the activity expires 8 hours after it starts.\n"
+          },
+          "instance_id": {
+            "type": "string",
+            "minLength": 26,
+            "maxLength": 26,
+            "description": "Your own ID for the activity, a [ULID](https://github.com/ulid/spec) that you generated in the last 24 hours. Use a new one for each person and each activity. If you repeat a start with the same `instance_id`, Customer.io returns a `200` and doesn't start a second activity, even if the first start failed. If you leave out `instance_id`, Customer.io generates one."
+          },
+          "platform": {
+            "type": "string",
+            "enum": [
+              "ios",
+              "android"
+            ],
+            "description": "The device platform."
+          },
+          "push_payload": {
+            "type": "object",
+            "description": "The alert shown when the activity starts. Required for iOS.",
+            "properties": {
+              "alert": {
+                "type": "object",
+                "required": [
+                  "title",
+                  "body"
+                ],
+                "properties": {
+                  "body": {
+                    "type": "string",
+                    "description": "The alert body."
+                  },
+                  "title": {
+                    "type": "string",
+                    "description": "The alert title."
+                  },
+                  "sound": {
+                    "type": "string",
+                    "description": "The sound to play when the activity starts."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "liveNotificationUpdate": {
+        "x-scalar-ignore": true,
+        "type": "object",
+        "required": [
+          "instance_id",
+          "content_state"
+        ],
+        "properties": {
+          "content_state": {
+            "minProperties": 1,
+            "description": "The complete new content state for the activity. The content state's shape depends on the activity's `notification_type`. For iOS or a free form Android activity, pick the free form variant. For other Android notification types, pick the matching variant below. Date fields are epoch seconds.",
+            "anyOf": [
+              {
+                "x-scalar-ignore": true,
+                "title": "Free-form (iOS or Android custom type)",
+                "type": "object",
+                "description": "Your own dynamic fields. On iOS, field names must match your `ContentState` type. For Android custom types, fields pass through to your app's renderer as-is. Date fields are epoch seconds.",
+                "additionalProperties": true
+              },
+              {
+                "x-scalar-ignore": true,
+                "title": "Multi-step tracker",
+                "type": "object",
+                "description": "Dynamic fields for the multi-step tracker template. `notification_type`: `io.customer.livenotifications.segments`.",
+                "required": [
+                  "status",
+                  "segmentsTotal",
+                  "segmentsComplete"
+                ],
+                "properties": {
+                  "segmentsComplete": {
+                    "type": "integer",
+                    "description": "How many segments are filled; the remainder render as incomplete. Values above segmentsTotal are capped at segmentsTotal."
+                  },
+                  "segmentsTotal": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 20,
+                    "description": "The total number of segments in the progress bar. Values above 20 are capped at 20."
+                  },
+                  "status": {
+                    "type": "string",
+                    "description": "Primary status line, like `Out for delivery`."
+                  },
+                  "substatus": {
+                    "type": "string",
+                    "description": "Secondary line under the status."
+                  },
+                  "trailingText": {
+                    "type": "string",
+                    "description": "Short text on the Dynamic Island trailing edge, e.g. \\\"5 min\\\". Keep it brief; the trailing region is narrow."
+                  }
+                }
+              },
+              {
+                "x-scalar-ignore": true,
+                "title": "Countdown timer",
+                "type": "object",
+                "description": "Dynamic fields for the countdown timer template. `notification_type`: `io.customer.livenotifications.countdowntimer`.",
+                "required": [
+                  "title"
+                ],
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "description": "Primary status line."
+                  },
+                  "endTime": {
+                    "type": "integer",
+                    "description": "Countdown target, in whole seconds since 1970 UTC. A time in the future renders a live countdown; omit it to render no timer. The countdown does not clear itself when it reaches zero — it rests at \\\"0:00\\\" until you send an update with a finished title and no endTime."
+                  },
+                  "statusMessage": {
+                    "type": "string",
+                    "description": "Secondary line under the title."
+                  }
+                }
+              }
+            ]
+          },
+          "instance_id": {
+            "type": "string",
+            "description": "The activity's instance ID (ULID), returned when you started it."
+          },
+          "attributes": {
+            "type": "object",
+            "description": "Static activity fields, for renderers that need them alongside the content state. On iOS, attributes can't change after start.",
+            "additionalProperties": true
+          },
+          "deep_link": {
+            "type": "string",
+            "description": "A link to open when the person taps the activity."
+          },
+          "push_payload": {
+            "type": "object",
+            "description": "The alert to accompany the update. Optional whether Customer.io delivers directly through APNs or relays through Firebase Cloud Messaging (FCM). If you include an alert, provide both its `title` and `body`.",
+            "properties": {
+              "alert": {
+                "type": "object",
+                "required": [
+                  "title",
+                  "body"
+                ],
+                "properties": {
+                  "body": {
+                    "type": "string",
+                    "description": "The alert body."
+                  },
+                  "title": {
+                    "type": "string",
+                    "description": "The alert title."
+                  },
+                  "sound": {
+                    "type": "string",
+                    "description": "The sound to play with the update."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "liveNotificationEnd": {
+        "x-scalar-ignore": true,
+        "type": "object",
+        "required": [
+          "instance_id"
+        ],
+        "properties": {
+          "instance_id": {
+            "type": "string",
+            "description": "The activity's instance ID (ULID), returned when you started it."
+          },
+          "attributes": {
+            "type": "object",
+            "description": "Static activity fields, for renderers that need them alongside the content state.",
+            "additionalProperties": true
+          },
+          "content_state": {
+            "description": "The final content state to show when the activity ends. Send it with every end. If you leave it out, the activity still ends, but an iPhone can show the old content, a loading spinner, or an empty activity, and Android removes the activity. The content state's shape depends on the activity's `notification_type`. For iOS or a free form Android activity, pick the free form variant. For other Android notification types, pick the matching variant below.",
+            "anyOf": [
+              {
+                "x-scalar-ignore": true,
+                "title": "Free-form (iOS or Android custom type)",
+                "type": "object",
+                "description": "Your own dynamic fields. On iOS, field names must match your `ContentState` type. For Android custom types, fields pass through to your app's renderer as-is. Date fields are epoch seconds.",
+                "additionalProperties": true
+              },
+              {
+                "x-scalar-ignore": true,
+                "title": "Multi-step tracker",
+                "type": "object",
+                "description": "Dynamic fields for the multi-step tracker template. `notification_type`: `io.customer.livenotifications.segments`.",
+                "required": [
+                  "status",
+                  "segmentsTotal",
+                  "segmentsComplete"
+                ],
+                "properties": {
+                  "segmentsComplete": {
+                    "type": "integer",
+                    "description": "How many segments are filled; the remainder render as incomplete. Values above segmentsTotal are capped at segmentsTotal."
+                  },
+                  "segmentsTotal": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 20,
+                    "description": "The total number of segments in the progress bar. Values above 20 are capped at 20."
+                  },
+                  "status": {
+                    "type": "string",
+                    "description": "Primary status line, like `Out for delivery`."
+                  },
+                  "substatus": {
+                    "type": "string",
+                    "description": "Secondary line under the status."
+                  },
+                  "trailingText": {
+                    "type": "string",
+                    "description": "Short text on the Dynamic Island trailing edge, e.g. \\\"5 min\\\". Keep it brief; the trailing region is narrow."
+                  }
+                }
+              },
+              {
+                "x-scalar-ignore": true,
+                "title": "Countdown timer",
+                "type": "object",
+                "description": "Dynamic fields for the countdown timer template. `notification_type`: `io.customer.livenotifications.countdowntimer`.",
+                "required": [
+                  "title"
+                ],
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "description": "Primary status line."
+                  },
+                  "endTime": {
+                    "type": "integer",
+                    "description": "Countdown target, in whole seconds since 1970 UTC. A time in the future renders a live countdown; omit it to render no timer. The countdown does not clear itself when it reaches zero — it rests at \\\"0:00\\\" until you send an update with a finished title and no endTime."
+                  },
+                  "statusMessage": {
+                    "type": "string",
+                    "description": "Secondary line under the title."
+                  }
+                }
+              }
+            ]
+          },
+          "deep_link": {
+            "type": "string",
+            "description": "A link to open when the person taps the activity."
+          },
+          "dismissal_date": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "A unix timestamp (in seconds) for when iOS removes the ended activity from the Lock Screen, up to 4 hours in the future. Send `0` or a time in the past to remove it right away. If you leave it out, iOS decides when to remove it, and it can stay for up to 4 hours. Android ignores this field.\n"
+          },
+          "push_payload": {
+            "type": "object",
+            "description": "The alert to accompany the end event. Optional whether Customer.io delivers directly through APNs or relays through Firebase Cloud Messaging (FCM). If you include an alert, provide both its `title` and `body`.",
+            "properties": {
+              "alert": {
+                "type": "object",
+                "required": [
+                  "title",
+                  "body"
+                ],
+                "properties": {
+                  "body": {
+                    "type": "string",
+                    "description": "The alert body."
+                  },
+                  "title": {
+                    "type": "string",
+                    "description": "The alert title."
+                  },
+                  "sound": {
+                    "type": "string",
+                    "description": "The sound to play with the end event."
+                  }
+                }
               }
             }
           }
