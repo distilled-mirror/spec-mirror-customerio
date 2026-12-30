@@ -22701,7 +22701,7 @@
                   },
                   "expiration": {
                     "type": "integer",
-                    "description": "A unix timestamp (in seconds) for when the activity should expire. Must be no more than 8 hours in the future—values outside the range between now and that 8-hour maximum are rejected with a `400`. If you omit it (or pass `0`), the activity expires 8 hours after it starts.\n"
+                    "description": "A unix timestamp (in seconds) for when Customer.io marks the activity `expired`, up to 8 hours in the future. After that, Customer.io doesn't send any more updates or ends for the activity. The expiration doesn't change or remove anything on the person's phone. To tell an iPhone when the content is out of date, use `stale_date`. If you omit `expiration`, or send `0` or a time in the past, the activity expires 8 hours after it starts.\n"
                   },
                   "instance_id": {
                     "type": "string",
@@ -22743,6 +22743,11 @@
                         }
                       }
                     }
+                  },
+                  "stale_date": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "A unix timestamp (in seconds) for when the activity's content goes out of date on an iPhone, like when a delivery should have arrived. It must be in the future, and no more than 8 hours away. At about that time, iOS tells your app's widget, and your widget [chooses what to show](/integrations/sdk/ios/live-activities/start/#stale-date). This works even if the person hasn't allowed live notifications from your app. Set it at least a few minutes ahead, because an iPhone doesn't show an activity that arrives after its `stale_date`. Android ignores this field.\n"
                   }
                 }
               },
@@ -22791,7 +22796,7 @@
             }
           },
           "400": {
-            "description": "The request was malformed—a missing `notification_type`, an invalid platform, more or fewer than one identifier, a `phone` that isn't in E.164 format or isn't an identifier in your workspace, a missing iOS alert, or an `instance_id` that isn't a recent ULID."
+            "description": "The request was malformed—a missing `notification_type`, an invalid platform, more or fewer than one identifier, a `phone` that isn't in E.164 format or isn't an identifier in your workspace, a missing iOS alert, a `stale_date` that isn't in the future or is more than 8 hours away, or an `instance_id` that isn't a recent ULID."
           },
           "403": {
             "description": "Your plan doesn't include live notifications."
@@ -23054,6 +23059,11 @@
                         }
                       }
                     }
+                  },
+                  "stale_date": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "A unix timestamp (in seconds) for when the new content goes out of date on an iPhone, up to 8 hours in the future. At about that time, iOS tells your app's widget, and your widget [chooses what to show](/integrations/sdk/ios/live-activities/start/#stale-date). If the time has already passed, the content is out of date as soon as it arrives. An update without `stale_date` clears the earlier one, so send it with every update. Android ignores this field.\n"
                   }
                 }
               },
@@ -23092,7 +23102,7 @@
             }
           },
           "400": {
-            "description": "The request was malformed, `instance_id` isn't a valid ULID, or a `push_payload.alert` was missing a `title` or `body`."
+            "description": "The request was malformed, `instance_id` isn't a valid ULID, `stale_date` is negative or more than 8 hours in the future, or a `push_payload.alert` was missing a `title` or `body`."
           },
           "403": {
             "description": "Your plan doesn't include live notifications."
@@ -23546,7 +23556,7 @@
                                 },
                                 "expiration": {
                                   "type": "integer",
-                                  "description": "A unix timestamp (in seconds) for when the activity should expire. Must be no more than 8 hours in the future—values outside the range between now and that 8-hour maximum are rejected with a `400`. If you omit it (or pass `0`), the activity expires 8 hours after it starts.\n"
+                                  "description": "A unix timestamp (in seconds) for when Customer.io marks the activity `expired`, up to 8 hours in the future. After that, Customer.io doesn't send any more updates or ends for the activity. The expiration doesn't change or remove anything on the person's phone. To tell an iPhone when the content is out of date, use `stale_date`. If you omit `expiration`, or send `0` or a time in the past, the activity expires 8 hours after it starts.\n"
                                 },
                                 "platform": {
                                   "type": "string",
@@ -23582,6 +23592,11 @@
                                       }
                                     }
                                   }
+                                },
+                                "stale_date": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "description": "A unix timestamp (in seconds) for when the activity's content goes out of date on an iPhone, like when a delivery should have arrived. It must be in the future, and no more than 8 hours away. At about that time, iOS tells your app's widget, and your widget [chooses what to show](/integrations/sdk/ios/live-activities/start/#stale-date). This works even if the person hasn't allowed live notifications from your app. Set it at least a few minutes ahead, because an iPhone doesn't show an activity that arrives after its `stale_date`. Android ignores this field.\n"
                                 }
                               },
                               "required": [
@@ -23719,6 +23734,11 @@
                                       }
                                     }
                                   }
+                                },
+                                "stale_date": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "description": "A unix timestamp (in seconds) for when the new content goes out of date on an iPhone, up to 8 hours in the future. At about that time, iOS tells your app's widget, and your widget [chooses what to show](/integrations/sdk/ios/live-activities/start/#stale-date). If the time has already passed, the content is out of date as soon as it arrives. An update without `stale_date` clears the earlier one, so send it with every update. Android ignores this field.\n"
                                 }
                               }
                             }
@@ -169475,7 +169495,7 @@
           },
           "expiration": {
             "type": "integer",
-            "description": "A unix timestamp (in seconds) for when the activity should expire. Must be no more than 8 hours in the future—values outside the range between now and that 8-hour maximum are rejected with a `400`. If you omit it (or pass `0`), the activity expires 8 hours after it starts.\n"
+            "description": "A unix timestamp (in seconds) for when Customer.io marks the activity `expired`, up to 8 hours in the future. After that, Customer.io doesn't send any more updates or ends for the activity. The expiration doesn't change or remove anything on the person's phone. To tell an iPhone when the content is out of date, use `stale_date`. If you omit `expiration`, or send `0` or a time in the past, the activity expires 8 hours after it starts.\n"
           },
           "instance_id": {
             "type": "string",
@@ -169517,6 +169537,11 @@
                 }
               }
             }
+          },
+          "stale_date": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "A unix timestamp (in seconds) for when the activity's content goes out of date on an iPhone, like when a delivery should have arrived. It must be in the future, and no more than 8 hours away. At about that time, iOS tells your app's widget, and your widget [chooses what to show](/integrations/sdk/ios/live-activities/start/#stale-date). This works even if the person hasn't allowed live notifications from your app. Set it at least a few minutes ahead, because an iPhone doesn't show an activity that arrives after its `stale_date`. Android ignores this field.\n"
           }
         }
       },
@@ -169638,6 +169663,11 @@
                 }
               }
             }
+          },
+          "stale_date": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "A unix timestamp (in seconds) for when the new content goes out of date on an iPhone, up to 8 hours in the future. At about that time, iOS tells your app's widget, and your widget [chooses what to show](/integrations/sdk/ios/live-activities/start/#stale-date). If the time has already passed, the content is out of date as soon as it arrives. An update without `stale_date` clears the earlier one, so send it with every update. Android ignores this field.\n"
           }
         }
       },
