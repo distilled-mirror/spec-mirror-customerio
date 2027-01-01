@@ -25486,17 +25486,6 @@
                   }
                 },
                 "examples": {
-                  "notAvailable": {
-                    "summary": "Not available in this workspace",
-                    "value": {
-                      "errors": [
-                        {
-                          "detail": "Sending by API is not available for this workspace",
-                          "status": "400"
-                        }
-                      ]
-                    }
-                  },
                   "notApiMode": {
                     "summary": "Not set to send by API",
                     "value": {
